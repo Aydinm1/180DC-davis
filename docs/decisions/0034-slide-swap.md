@@ -42,3 +42,12 @@ alongside full Canva design URLs. Both app and database validators enforce the e
 and one nonempty slug; they do not follow redirects or inspect the remote design. Existing
 private sharing, all-ready unlock, receipts and stored files are unchanged. Canva documents
 these automatically generated short links in its [Help Centre](https://www.canva.com/en_gb/help/create-and-manage-short-links/).
+
+
+Reflection extension (2026-11-29): new meeting-proof intents require a short group
+reflection with the photo. Store it on the private immutable proof asset rather than
+creating a separate editable group response: each attempt/history entry must retain the
+text that accompanied that photo. Reuse the existing expected submission/version and
+request receipt boundaries. Existing submitted proofs and pre-migration upload intents
+retain null reflection, remain valid and are not rewritten. Admin review and authorized
+group-attempt DTOs project the text; queue/readiness DTOs omit it.

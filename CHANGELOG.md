@@ -5,6 +5,9 @@ Keep a Changelog without assigning versions until the first release.
 
 ## Unreleased
 
+- Present the reflection and photo in one compact aligned form with a collapsed meeting checklist and clear combined-submit action.
+- Require a short group reflection with new Slide Swap meeting-photo submissions, showing how presenting went and which slides helped or were hard to follow. Preserve existing submissions and each attempt’s photo/reflection history.
+
 - Load the admin Weeks list from scoped week metadata/counts instead of the full workspace; standardize every route loading screen on the shared 180 logo component.
 
 - Show individual Slide Swap readiness and group ready counts in the admin review queue before meeting-photo submission; read only scoped preparation flags through a live-admin RPC.

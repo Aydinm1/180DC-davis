@@ -1,7 +1,7 @@
 # GAP Data Model and Authorization
 
 **Status:** Active
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 **Source of truth for:** Database schema, relationships, statuses, RLS, and Storage contracts
 
 ## Manual assignment completion
@@ -790,6 +790,14 @@ while editing is otherwise unavailable, not because a task count was reached.
 or live participation in that group. No client writes are granted. `submission_targets`
 and `submissions` add nullable `swap_group_id`; targets have exactly one individual,
 project-team or swap-group owner. Existing owners/records are not rewritten.
+
+Proof `swap_assets.reflection` stores a nullable, bounded plain-text response (up to
+2,000 characters). New proof preparation requires nonblank text in the existing `p_file`
+payload; duplicate-safe receipts bind it to the same upload request. The immutable ready
+asset is referenced by `swap_attempts`, preserving the exact response with its photo and
+submission history. Existing proofs and previously prepared intents may remain null.
+No table grants change; admin review and authorized group-attempt projections alone
+include the text. Queue projections do not load reflections.
 
 Private `swap_configs`, `swap_assets`, `swap_decks`, `swap_attempts` and `swap_receipts`
 store stories, versioned setup, immutable upload paths, readiness, frozen story/deck maps,

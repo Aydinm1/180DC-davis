@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/client';
 import { prepareSwap, finalizeSwap, cancelSwap } from './actions';
 
 
-export function swapUploadTask(file: File, assignmentId: string,kind:'deck'|'proof', expected: { id: string; updatedAt?: string } | undefined, progress: (value: number) => void, saving: () => void) {
+export function swapUploadTask(file: File, assignmentId: string,kind:'deck'|'proof', expected: { id: string; updatedAt?: string } | undefined, progress: (value: number) => void, saving: () => void, reflection?:string) {
   let intent: {id:string;path:string;mime:string} | undefined;const request=crypto.randomUUID();
   let transfer: import('tus-js-client').Upload | undefined;
   let uploaded = false, canceled = false;
@@ -12,7 +12,7 @@ export function swapUploadTask(file: File, assignmentId: string,kind:'deck'|'pro
     async run() {
       if (canceled) throw new Error('Upload canceled. Start again when ready.');
       if (!intent) {
-        const result = await prepareSwap(assignmentId,kind, { name: file.name, size: file.size, type: file.type }, expected?.id??null, expected?.updatedAt??null,request);
+        const result = await prepareSwap(assignmentId,kind, { name: file.name, size: file.size, type: file.type }, expected?.id??null, expected?.updatedAt??null,request,reflection);
         if (result.error) throw new Error(result.error);
         intent = result.intent!;
       }

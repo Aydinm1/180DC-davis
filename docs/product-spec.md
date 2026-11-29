@@ -1,7 +1,7 @@
 # GAP Product Specification
 
 **Status:** Active
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 **Source of truth for:** Product scope, workflows, states, and acceptance criteria
 
 ## Product goal
@@ -766,7 +766,10 @@ member has a ready deck, preserve deck references/stories and membership atomica
 present each other's decks; trio positions present the next position, wrapping at the end.
 Creators keep their original stories and reveal them aloud after presentations. Partners'
 original text is never included in member responses. One still PNG/JPEG/WebP meeting photo
-enters the existing review queue for the group. Approval completes the assignment for
+and a required group reflection enter the existing review queue together. One person
+answers “How did it go?”: how presenting each other’s slides went, which slides helped
+and which were hard to follow (up to 2,000 characters). This is one response per group,
+not per person. Existing submissions without a reflection remain valid. Approval completes the assignment for
 current participants; revisions replace the proof without changing decks. Normal historical
 attempts/feedback remain available. Withdrawal revokes access without erasing snapshots.
 

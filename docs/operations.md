@@ -593,7 +593,7 @@ Apply `supabase/migrations/202610210006_workshop_attendance.sql` with
 `npx supabase migration up --local`, never reset/seed a live program. It adds Workshop
 resources and attendance tables/policies/RPCs; it does not change existing materials or
 enroll participants. The separately approved hosted migration is applied; deployment
-and real-session acceptance remain separate from local verification.
+and real-session acceptance remain authorized after local verification.
 
 1. Sign in as an active admin; open Attendance and select the cohort/week.
 2. Set the workshop date, publish the week and activate the cohort if appropriate, then
@@ -1742,3 +1742,34 @@ Acceptance passes: seven queue/activity, six assignment and four loading/browser
 Screenshots were inspected. Commit/push/production deployment are authorized for this
 code-only release; no hosted database or configuration change is needed. Signed-in
 production speed remains a real-user check after release.
+
+
+## Slide Swap reflections — local verification 2026-11-29
+
+Migration `202611290001_slide_swap_reflection.sql` adds nullable bounded reflection text
+to private proof assets and extends the existing prepare/member/admin projections. It
+was applied directly to local PostgreSQL for verification, then approved and applied to
+hosted Supabase on 2026-11-29.
+No existing proof, upload, grade or participant record is rewritten. Existing ready proofs
+and already-prepared intents remain valid with null reflection. New proof requests require
+nonblank text; old deployed clients must refresh after the release to submit new proof.
+
+Eight Slide Swap entries and four schema-security checks pass without skips, including
+blank/invalid/oversized responses, receipt reuse, cross-group denial, legacy finalization,
+immutable reflection history, shared member/admin reads, failed-upload input retention
+and zero-write previews. Desktop/phone screenshots were inspected. Generated database
+types, 156 unit/documentation checks, lint, typecheck, production build and diff checks
+pass. The hosted migration and commit/push/deployment are authorized for this release.
+
+
+The reflection form’s layout follow-up uses a centered card, collapsed meeting checklist,
+three short prompts, aligned attachment row and combined-submit footer. It adds no further
+schema or API change. Desktop/phone screenshots and the existing Slide Swap flow are
+checked against the production build: eight Slide Swap entries, 156 unit/docs checks,
+lint, types, build and diff checks pass. Screenshots were inspected. Release remains
+authorized after local verification.
+
+Hosted schema verification confirms the migration receipt, nullable bounded reflection
+field, existing empty-search-path SECURITY DEFINER functions and denied anonymous function
+execution/direct client table reads. The migration does not rewrite existing proof, grade
+or participant records. Signed-in production acceptance remains a real-user check.

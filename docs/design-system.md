@@ -1,7 +1,7 @@
 # GAP Design System
 
 **Status:** Active
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 **Source of truth for:** Brand use, visual tokens, UI patterns, responsive behavior, and accessibility
 
 ## Direction
@@ -600,6 +600,17 @@ the Week dropdown for drill-down; do not repeat week-by-week summaries above the
 
 ## Slide Swap workspace
 
+Meet & present uses one centered, bounded form card (max-width 48rem including padding),
+with “How did it go?” as its heading. Keep the meeting checklist collapsed in a native
+disclosure. Use three short bulleted prompts above a full-width textarea with an accessible
+label and a quiet 2,000-character count. Align the photo attachment row to the same width,
+using separators rather than another nested card; place file guidance beside its label.
+The footer pairs the group-submission note with “Submit reflection & photo” (stacked on
+phones). One group response is required. Preserve input while switching phases/views
+and after failed uploads. Display submitted reflections as plain text with paragraphs
+in the member status and admin Submitted work/history. Older admin attempts show a quiet
+“No reflection was included with this earlier submission.” message.
+
 Use compact Instructions / Workspace and Create / Swap / Meet & present navigation. Show one
 phase at a time. Lead with the private story or assigned presenter's deck; waiting state
 names partners and offers Refresh. Once a deck is saved, put readiness and the deck link/
@@ -611,7 +622,7 @@ PDF reader with an optional Download for uploaded files. Default creation to Sli
 with Upload PDF as an alternative. Show a labeled Google Slides/Canva URL input and brief
 viewing-access guidance. Linked decks use an Open slides action in a new tab in member
 exchange and admin review; no empty PDF viewer appears. Place the next-phase action on
-its own row below the deck with a visible gap, labeled Next: Meet & present. Proof input uses a bordered photo picker with an explicit Choose photo / Change photo
+its own row below the deck with a visible gap, labeled Next: Meet & present. Proof input uses an aligned attachment row with an explicit Choose photo / Change photo
 button, selected filename and PNG/JPEG/WebP/20 MB guidance. Keep the native file input
 visually hidden and associated with its label; the visible button supports keyboard access.
 Stack button and filename on phones, wrap long names, and preserve selection if the dialog

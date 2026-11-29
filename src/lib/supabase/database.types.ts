@@ -788,6 +788,7 @@ export type Database = {
           name: string
           owner_id: string
           path: string | null
+          reflection: string | null
           size: number | null
           state: string
           story_id: string | null
@@ -810,6 +811,7 @@ export type Database = {
           name: string
           owner_id: string
           path?: string | null
+          reflection?: string | null
           size?: number | null
           state?: string
           story_id?: string | null
@@ -832,6 +834,7 @@ export type Database = {
           name?: string
           owner_id?: string
           path?: string | null
+          reflection?: string | null
           size?: number | null
           state?: string
           story_id?: string | null

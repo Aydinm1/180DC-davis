@@ -9,7 +9,7 @@ Attendance alone has a selected-week, check-only export action described in ADR 
 See [ADR 0008](decisions/0008-monday-member-import.md).
 
 **Status:** Active
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 **Source of truth for:** Routes, application boundaries, auth/data flow, and mutation patterns
 
 ## Stack and principles
@@ -688,6 +688,11 @@ and audience; assignment-only legacy bookmarks continue to resolve their owning 
 
 Slide Swap is an assignment-specific Individual activity under `src/lib/slide-swap/`.
 Its private loader/typed actions and narrow RPCs handle setup, deck readiness and proof.
+Proof preparation validates and snapshots the required group reflection in the same upload
+intent payload as the photo metadata; finalization references that immutable asset.
+Retries retain request identity and local input; changing the reflection starts a fresh
+request. Member attempts and admin review/history include that attempt’s response.
+Previews simulate the same field without writes. Legacy null responses stay readable.
 The existing activity editor, member Instructions/Workspace and PDF reader are reused.
 The queue conditionally reads the minimal, paginated `slide_swap_queue_progress` RPC only
 when its selected cohort has a published Slide Swap activity. Per-person preparation is

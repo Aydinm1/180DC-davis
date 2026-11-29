@@ -1,7 +1,7 @@
 # GAP MVP Implementation TODO
 
 **Status:** Active
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 
 Legend: `[ ]` pending · `[~]` active · `[x]` complete
 
@@ -9,6 +9,18 @@ This file tracks approved work. Product and technical rules live in `docs/`; com
 requires implementation, validation, documentation, and changelog agreement.
 
 ## Current checkpoint — 2026-10-20
+
+- [x] Tighten the Slide Swap reflection layout into a centered form, collapsed checklist,
+  short prompts, aligned photo row and clear combined-submit action. Desktop/phone
+  screenshots inspected; all eight Slide Swap entries, 156 unit/docs checks, lint, types,
+  production build and diff checks pass. Pending reflection work preserved; release authorized.
+
+- [x] Add a required group reflection to new Slide Swap meeting-photo submissions,
+  visible in member/admin review/history and zero-write previews. Legacy submissions
+  remain valid. Eight Slide Swap and four schema-security entries pass, including
+  text validation, duplicate receipts, immutable history, failed-input retention and
+  desktop/phone flows. 156 unit/docs checks, lint, types, generated types, build and
+  diff checks pass. Hosted migration approved and applied; commit/push/deployment authorized.
 
 - [x] Give the Weeks list a selected-cohort catalog loader and restore the shared 180
   loading screen for every route boundary. Counts/drafts/cohort switching and editor
