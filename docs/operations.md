@@ -1818,3 +1818,26 @@ using custom 40001/40P01 and 17 using PT409. Pre/post catalog fingerprints match
 normalizing only the intended literal: all function definitions, signatures, ownership,
 grants and settings otherwise remain identical. API-worker health was checked separately;
 no participant records were rewritten and no private row contents were inspected.
+
+
+## cross-spawn security update — 2026-12-01
+
+The incident-fix production build reported [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+a critical Windows batch-command injection advisory. GAP’s only installed path is
+`eslint -> cross-spawn`; the lockfile marks it development-only. The advisory concerns
+untrusted arguments passed through Windows `cmd.exe`; the hosted Linux runtime is outside
+that platform-specific condition. This finding was separate from the PostgREST outage.
+
+A targeted `npm update cross-spawn --ignore-scripts` moves 7.0.6 to 7.1.2 within ESLint’s
+existing compatible range. The patch threshold is 7.1.0. Only that lockfile entry’s version,
+URL and integrity change; package.json, framework versions, overrides and install-script
+approvals stay unchanged. No audit --force, new direct dependency or application/database
+change is involved. Local verification and release status are recorded below.
+
+
+Validation: full and production-only npm audits report zero vulnerabilities; lint,
+typecheck, all 156 unit/documentation checks, Webpack production build and diff checks
+pass. `npm ls --all` is valid, and `npm install-scripts ls` reports no unreviewed scripts.
+An isolated `npm ci --ignore-scripts` reproduces 7.1.2 and a valid dependency tree without
+running install hooks. This lockfile-only dependency fix is authorized for commit/push and production
+deployment. No database migration, real-data update or hosted settings change is needed.

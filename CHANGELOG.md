@@ -5,6 +5,8 @@ Keep a Changelog without assigning versions until the first release.
 
 ## Unreleased
 
+- Update ESLint’s transitive cross-spawn dependency from 7.0.6 to patched 7.1.2, resolving the Windows batch-command injection advisory GHSA-ghv9-86vm-4v8m.
+
 - Prevent save conflicts from exhausting the hosted database API pool: return non-retrying HTTP 409 errors while preserving optimistic checks and retained input. Log safe access-check error codes for diagnosis.
 
 - Present the reflection and photo in one compact aligned form with a collapsed meeting checklist and clear combined-submit action.

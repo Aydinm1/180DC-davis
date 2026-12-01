@@ -10,6 +10,12 @@ requires implementation, validation, documentation, and changelog agreement.
 
 ## Current checkpoint — 2026-10-20
 
+- [x] Clear cross-spawn Windows command-injection advisory GHSA-ghv9-86vm-4v8m with
+  a targeted 7.0.6 → 7.1.2 transitive lockfile update. Full/production audits report zero;
+  lint, types, 156 unit/docs checks, build, dependency tree, script-policy review and
+  isolated clean install pass. Security operations/changelog updated. Code-only
+  commit/push/deployment authorized; no database or hosted settings change needed.
+
 - [x] Prepare prevention for save-conflict retry storms after the December 1 outage:
   replace custom SQLSTATE 40001 with PT409 across 17 current functions, retain old/new
   action handling and log safe access-check error codes. All 13 affected API/DB suites,
