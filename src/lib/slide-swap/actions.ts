@@ -10,7 +10,7 @@ import {inspectFile} from '@/lib/uploads/inspect';
 import {isUuid} from '@/lib/grading/types';
 import type {Json} from '@/lib/supabase/database.types';
 import {swapSettingsError,swapDeckUrl,swapReflectionError} from './types';
-function failure(error:{code?:string;message:string}|null){return error&&['22023','40001'].includes(error.code??'')?error.message:'Could not save. Check your access and retry; your input is retained.';}
+function failure(error:{code?:string;message:string}|null){return error&&['22023','PT409','40001'].includes(error.code??'')?error.message:'Could not save. Check your access and retry; your input is retained.';}
 export async function configureSwap(id:string,data:unknown,request:string){await requireUser(true);const invalid=swapSettingsError(data);if(invalid||!isUuid(id)||!isUuid(request))return {error:invalid??'Invalid request.'};const r=await(await createClient()).rpc('configure_slide_swap',{p_assignment:id,p_data:data as Json,p_request:request});if(r.error)return {error:r.error.code==='23505'?'A group already has that name. Rename it and retry.':failure(r.error)};revalidatePath('/admin','layout');return {saved:true};}
 export async function prepareSwap(id:string,kind:'deck'|'proof',file:{name:string;size:number;type:string},expectedId:string|null,expectedVersion:string|null,request:string,reflection?:string){
  await requireParticipant();if(kind==='proof'){const invalid=swapReflectionError(reflection);if(invalid)return {error:invalid};}

@@ -39,7 +39,7 @@ export async function saveAdmin(action: string, data: Record<string, unknown>) {
   if (error?.code === '22023' && error.message === 'Configure a recommended direction for every populated official team before publishing') return { error:error.message };
   if (error?.code === '22023' && error.message === 'Configure every spreadsheet investigation before publishing') return {error:error.message};
   if (error?.code === '22023' && error.message === 'Clear the saved team briefs before changing submission type or workflow') return {error:error.message};
-  if (error) return { error:error.code==='40001' ? 'This record changed. Refresh before saving again.' : 'Could not save. Check the entered values and try again. Existing submissions and inactive access are protected.' };
+  if (error) return { error:['PT409','40001'].includes(error.code??'') ? 'This record changed. Refresh before saving again.' : 'Could not save. Check the entered values and try again. Existing submissions and inactive access are protected.' };
   const receipt = typeof result.data === 'object' && result.data !== null ? result.data : null;
   revalidatePath('/admin','layout');
   revalidatePath('/','layout');
@@ -60,7 +60,7 @@ export async function saveLink(assignmentId: string, url: string, expectedId?: s
   if ('error' in normalized) return { error:normalized.error };
   const db = await createClient();
   const { error } = await db.rpc('submit_response',{ p_assignment:assignmentId,p_type:'link',p_value:normalized.value,p_request:requestId??crypto.randomUUID(),p_expected:expectedId,p_version:expectedUpdatedAt });
-  if (error) return { error:error.code==='40001' ? 'Your submission changed. Refresh before submitting again.' : 'Could not submit. The assignment may be closed or unavailable. Your draft has been kept.' };
+  if (error) return { error:['PT409','40001'].includes(error.code??'') ? 'Your submission changed. Refresh before submitting again.' : 'Could not submit. The assignment may be closed or unavailable. Your draft has been kept.' };
   revalidatePath('/','layout');
   revalidatePath('/admin','layout');
   return { success:true };
@@ -80,7 +80,7 @@ export async function saveText(assignmentId: string, text: string, expectedId?: 
   if ('error' in normalized) return { error:normalized.error };
   const db = await createClient();
   const { error } = await db.rpc('submit_response', { p_assignment:assignmentId,p_type:'text',p_value:normalized.value,p_request:requestId??crypto.randomUUID(),p_expected:expectedId,p_version:expectedUpdatedAt });
-  if (error) return { error:error.code==='40001' ? 'Your submission changed. Refresh before submitting again.' : 'Could not submit. The assignment may be closed or unavailable. Your draft has been kept.' };
+  if (error) return { error:['PT409','40001'].includes(error.code??'') ? 'Your submission changed. Refresh before submitting again.' : 'Could not submit. The assignment may be closed or unavailable. Your draft has been kept.' };
   revalidatePath('/','layout');
   revalidatePath('/admin','layout');
   return { success:true };

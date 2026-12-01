@@ -1773,3 +1773,48 @@ Hosted schema verification confirms the migration receipt, nullable bounded refl
 field, existing empty-search-path SECURITY DEFINER functions and denied anonymous function
 execution/direct client table reads. The migration does not rewrite existing proof, grade
 or participant records. Signed-in production acceptance remains a real-user check.
+
+
+## December 1, 2026 access outage and recovery
+
+The login page and deployment were serving, but signed-in pages failed with the generic
+React Server Components error. Vercel logs showed `Could not verify GAP access`; Supabase
+API logs showed `sync_profile` returning HTTP 504, with PostgREST `PGRST003` connection-pool
+acquisition timeouts. Auth user/token requests remained successful. The database was healthy,
+not read-only, approximately 22 MB, with 24 total connections against a maximum of 60.
+
+All ten API worker connections were occupied by repeatedly retried application conflicts:
+nine guided mutations and one Slide Swap preparation. Postgres emitted SQLSTATE `40001`
+without new matching edge requests; sessions repeatedly cycled through short transactions
+and the shared advisory gate. This matches the [documented PostgREST 14 retry bug](https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b).
+Our application incorrectly used the engine serialization code for expected-version errors.
+
+Recovery terminated only the ten confirmed active `authenticator`/PostgREST backends
+running those two operations. No rows were deleted, restored or changed to force acceptance.
+Afterward active/lock-wait API workers fell to zero; anonymous permission-denial probes
+returned normally in 0.47–0.61 seconds. The user confirmed the signed-in site opened again.
+
+Permanent prevention is a local migration replacing these custom conflict codes with
+`PT409` across the reviewed 17-function inventory, plus backward-compatible action handlers
+and a catalog regression. Already-looping backends must still be cleared separately; a
+function update alone does not guarantee that existing retry runners stop. For recurrence,
+correlate PostgREST pool timeouts, repeated SQLSTATEs and `pg_stat_activity` before clearing
+only confirmed stuck sessions. Never grant anonymous access or bypass profile verification.
+Hosted migration and code release were separately approved on 2026-12-01.
+
+
+Local prevention validation: 77 passing API/database entries across 13 affected suites;
+optional browser entries were omitted in those API-only runs. Separate complete guided
+(nine) and Slide Swap (eight) runs include desktop/phone and zero-write previews without
+skips. A repeated guided API test sends twelve concurrent stale saves and requires HTTP
+409/PT409 responses within five seconds. 156 unit/documentation checks, lint, typecheck,
+generated-type consistency, Webpack production build and diff checks pass. The hosted dry
+run identifies only `202612010001_non_retrying_conflicts.sql`. The permanent hosted migration was separately approved and applied on 2026-12-01.
+Commit/push/deployment of matching action handlers are authorized.
+
+
+Hosted verification confirms migration `202612010001`, zero current application functions
+using custom 40001/40P01 and 17 using PT409. Pre/post catalog fingerprints match after
+normalizing only the intended literal: all function definitions, signatures, ownership,
+grants and settings otherwise remain identical. API-worker health was checked separately;
+no participant records were rewritten and no private row contents were inspected.

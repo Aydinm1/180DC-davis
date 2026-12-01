@@ -51,7 +51,7 @@ test('multiple assignments preserve independent history and require all approval
    ok(await lead.client.rpc('admin_mutate',{p_action:'week',p_data:data}));
    assert.deepEqual((await rows()).map(a=>a.id),[first,second]);
    const stale=await lead.client.rpc('admin_mutate',{p_action:'week',p_data:{...payload([item(first,'Stale first')]),expectedAssignmentIds:[first]}});
-   assert.equal(stale.error?.code,'40001');assert.equal((await rows()).length,2);
+   assert.equal(stale.error?.code,'PT409');assert.equal((await rows()).length,2);
    assert.equal(ok(await lead.client.storage.from('assignment-briefs').download(document.path)).size,pdf.length);
    for(const assignments of [[item(first,'Changed'),item(foreign,'Forged')],[item(first,'Changed'),item(first,'Duplicate')],[item(first,'Changed'),{...item(second,'Second'),dueAt:'invalid'}],[item(second,'Only second')]]){
     assert.ok((await lead.client.rpc('admin_mutate',{p_action:'week',p_data:payload(assignments)})).error);

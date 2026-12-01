@@ -25,7 +25,7 @@ export async function saveGradingReference(input: unknown): Promise<{ version: n
     const { data, error } = await db.rpc('save_grading_reference', {
       p_assignment: value.assignmentId, p_rubric: value.rubric, p_example: value.example, p_version: value.textVersion,
     });
-    if (error) return { error: error.code === '40001' ? 'Another admin changed this reference. Your text is retained; copy it before reloading.' : 'Could not save grading reference. Your text is retained; please retry.' };
+    if (error) return { error: ['PT409','40001'].includes(error.code??'') ? 'Another admin changed this reference. Your text is retained; copy it before reloading.' : 'Could not save grading reference. Your text is retained; please retry.' };
     revalidatePath('/admin', 'layout');
     return { version: data.text_version };
   } catch { return { error: 'Could not save grading reference. Your text is retained; please retry.' }; }
@@ -104,7 +104,7 @@ export async function saveScheduleGradingExample(assignmentId:string,example:unk
  if(!isUuid(assignmentId)||!Number.isSafeInteger(version)||version<0)return {error:'Reload before saving.'};
  const invalid=scheduleReferenceError(example);if(invalid)return {error:invalid};
  try{const db=await createClient();const r=await db.rpc('save_schedule_grading_example',{p_assignment:assignmentId,p_example:example as import('@/lib/supabase/database.types').Json,p_version:version});
- if(r.error)return {error:r.error.code==='40001'?'Another admin changed this schedule. Your edits are retained; copy them before reloading.':'Could not save the example schedule. Your edits are retained; retry.'};
+ if(r.error)return {error:['PT409','40001'].includes(r.error.code??'')?'Another admin changed this schedule. Your edits are retained; copy them before reloading.':'Could not save the example schedule. Your edits are retained; retry.'};
  revalidatePath('/admin','layout');return {version:(r.data as {version:number}).version};
  }catch{return {error:'Could not confirm the save. Your edits are retained; retry.'};}
 }

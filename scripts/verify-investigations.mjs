@@ -59,7 +59,7 @@ test('spreadsheet investigation lifecycle and security',async t=>{
   await t.test('wrong names preserve draft, normalization and atomic hint snapshots',async()=>{
    let result=ok(await mutate(member,'submit',answer(1,'Wrong suspect')));assert.equal(result.incorrect,true);
    let state=await read(member);assert.equal(state.run.name,'Wrong suspect');assert.equal(state.submission,null);
-   const responses=await Promise.all([mutate(member,'draft',answer(2)),mutate(member,'draft',answer(2))]);assert.equal(responses.filter(r=>!r.error).length,1);assert.equal(responses.find(r=>r.error).error.code,'40001');
+   const responses=await Promise.all([mutate(member,'draft',answer(2)),mutate(member,'draft',answer(2))]);assert.equal(responses.filter(r=>!r.error).length,1);assert.equal(responses.find(r=>r.error).error.code,'PT409');
    const request=randomUUID(),data=answer(3,'\tＦｉｃｔｉｏｎａｌ　 Person\n');result=ok(await mutate(member,'submit',data,aid,request));assert.ok(result.submissionId);assert.deepEqual(ok(await mutate(member,'submit',data,aid,request)),result);
    state=await read(member);assert.equal(state.submission.status,'submitted');assert.equal(state.run.version,4);
    const ref=ok(await lead.client.rpc('investigation_review',{p_submission:result.submissionId}));assert.equal(ref.hints.length,3);assert.equal(ref.reason,data.reason);assert.equal(ref.guidance,content.gradingGuidance);

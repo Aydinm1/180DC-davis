@@ -18,7 +18,7 @@ export async function saveAttendance(input: AttendanceOperation): Promise<Attend
   void _;
   const db = await createClient();
   const result = await db.rpc('attendance', { p_action: action, p_data: data });
-  if (result.error) return { error: result.error.code === '40001' ? 'Attendance changed. Refresh and try again.' : result.error.code === '42501' ? 'Your access or enrollment no longer permits this action.' : 'Attendance could not be saved. Check the workshop date, active cohort and published week, then retry.' };
+  if (result.error) return { error: ['PT409','40001'].includes(result.error.code??'') ? 'Attendance changed. Refresh and try again.' : result.error.code === '42501' ? 'Your access or enrollment no longer permits this action.' : 'Attendance could not be saved. Check the workshop date, active cohort and published week, then retry.' };
   const value = result.data as { error?: string } & AttendanceRecord;
   if (value.error) return { error: value.error };
   revalidatePath('/', 'layout');

@@ -13,7 +13,7 @@ export async function saveTeam(action: string, data: Record<string,unknown>) {
   const db=await createClient();
   const {data:teamId,error}=await db.rpc('manage_team',{p_action:action,p_data:JSON.parse(JSON.stringify(data))});
   if(error?.code==='23505') return {error:action==='create'?'That team name is already in use. Review the updated suggestion and confirm again.':'That team name is already in use. Choose another name.',code:'name_conflict' as const};
-  if(error) return {error:error.code==='40001'?'This team changed. Reload before saving. Your selection is kept.':error.code==='22023'?error.message:'Could not save the team. Check the name and participants, then retry.'};
+  if(error) return {error:['PT409','40001'].includes(error.code??'')?'This team changed. Reload before saving. Your selection is kept.':error.code==='22023'?error.message:'Could not save the team. Check the name and participants, then retry.'};
   revalidatePath('/admin','layout');revalidatePath('/','layout');
   return {success:true,id:teamId};
 }

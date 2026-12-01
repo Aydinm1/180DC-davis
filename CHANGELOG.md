@@ -5,6 +5,8 @@ Keep a Changelog without assigning versions until the first release.
 
 ## Unreleased
 
+- Prevent save conflicts from exhausting the hosted database API pool: return non-retrying HTTP 409 errors while preserving optimistic checks and retained input. Log safe access-check error codes for diagnosis.
+
 - Present the reflection and photo in one compact aligned form with a collapsed meeting checklist and clear combined-submit action.
 - Require a short group reflection with new Slide Swap meeting-photo submissions, showing how presenting went and which slides helped or were hard to follow. Preserve existing submissions and each attempt’s photo/reflection history.
 

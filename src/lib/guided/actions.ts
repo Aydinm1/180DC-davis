@@ -15,7 +15,7 @@ export async function saveGuidedProject(action: GuidedAction, assignmentId: stri
  try {
   const db=await createClient();
   const result=await db.rpc('mutate_guided_project',{p_action:action,p_assignment:assignmentId,p_data:data as Json,p_request:requestId});
-  if (result.error) return {error:['22023','40001'].includes(result.error.code)?result.error.message:'Could not save. Check your access and direction approval, then retry. Your input is retained.'};
+  if (result.error) return {error:['22023','PT409','40001'].includes(result.error.code)?result.error.message:'Could not save. Check your access and direction approval, then retry. Your input is retained.'};
   revalidatePath('/','layout');
   revalidatePath('/admin','layout');
   const loaded=await db.rpc('read_guided_project',{p_assignment:assignmentId});

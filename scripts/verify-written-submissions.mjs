@@ -75,7 +75,7 @@ test('written submission authorization, history, races and preview isolation',as
   await t.test('text/link/file history and concurrent review/replacement preserve versions',async()=>{
    let base=await current(member.client);
    const results=await Promise.all([submit(member.client,'First replacement',base),submit(member.client,'Second replacement',base)]);
-   assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'40001');
+   assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'PT409');
    assert.ok((await submit(member.client,'Lost response retry',base)).error);
    base=await current(member.client);
    ok(await member.client.rpc('submit_link',{p_assignment_id:assignment,p_url:'https://example.com/swot',p_expected_id:base.id,p_expected_updated_at:base.updated_at}));

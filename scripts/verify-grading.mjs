@@ -69,7 +69,7 @@ test('private grading references use disposable local records', async t => {
       assert.ok((await save(lead,1,'x'.repeat(50001))).error);
       assert.ok((await save(lead,1,null)).error);
       const results=await Promise.all([save(lead,1,'First concurrent'),save(other,1,'Second concurrent')]);
-      assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.filter(r=>r.error?.code==='40001').length,1);
+      assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.filter(r=>r.error?.code==='PT409').length,1);
       ok(await save(lead,2,'## Private criteria\n- **Evidence** required','## Model answer\nA private example.'));
       ok(await save(lead,0,'Sibling only','',sibling));
       assert.equal(ok(await lead.client.from('assignment_grading_references').select('*').eq('assignment_id',sibling).single()).rubric,'Sibling only');

@@ -9,7 +9,7 @@ Attendance alone has a selected-week, check-only export action described in ADR 
 See [ADR 0008](decisions/0008-monday-member-import.md).
 
 **Status:** Active
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 **Source of truth for:** Routes, application boundaries, auth/data flow, and mutation patterns
 
 ## Stack and principles
@@ -719,3 +719,13 @@ shared preview workspace and reuses its zero-write photo simulation. The server 
 loads admin-authorized settings; no test groups, enrollments, assets or submissions are
 created. URLs pass the existing deck-link validator and open in separate tabs. No browser
 storage, new endpoints or schema changes are used; leaving/reloading clears test links.
+
+
+## Application conflict error boundary
+
+Actions recognize `PT409` as a recoverable stale-work conflict and preserve the existing
+user-facing message/draft. They also recognize legacy `40001` during the schema-first
+rollout. Business conflicts must not use engine serialization/deadlock errors: the hosted
+PostgREST 14.5 retry runner can loop on them, occupying its entire pool and blocking
+unrelated access checks. `requireUser` logs only a safe error code when profile verification
+fails, never tokens, user identity, input or database details. Authorization stays fail-closed.

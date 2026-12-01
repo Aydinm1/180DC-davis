@@ -102,7 +102,7 @@ test('Workshop materials and attendance lifecycle, security and browser story',a
    const old=await session(lead);ok(await call(lead.client,'close',{sessionId}));assert.match(ok(await call(other.client,'check_in',{sessionId,code})).error,/closed/);
    const receipt=ok(await call(member.client,'check_in',{sessionId,code}));assert.ok(receipt.present);
    const undo=ok(await call(lead.client,'correct',{sessionId,enrollmentId:member.enrollment,present:false,expectedUpdatedAt:receipt.updated_at}));assert.equal(undo.present,false);
-   assert.equal((await call(lead.client,'correct',{sessionId,enrollmentId:member.enrollment,present:true,expectedUpdatedAt:receipt.updated_at})).error.code,'40001');
+   assert.equal((await call(lead.client,'correct',{sessionId,enrollmentId:member.enrollment,present:true,expectedUpdatedAt:receipt.updated_at})).error.code,'PT409');
    const mark=ok(await call(lead.client,'correct',{sessionId,enrollmentId:member.enrollment,present:true,expectedUpdatedAt:undo.updated_at}));assert.ok(mark.present);
    ok(await call(lead.client,'open',{weekId:week,workshopDate:'2026-10-21'}));const reopened=await session(lead);assert.equal(reopened.id,old.id);assert.notEqual(reopened.code,old.code);
    assert.equal(ok(await call(member.client,'check_in',{sessionId,code})).id,mark.id);

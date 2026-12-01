@@ -54,7 +54,7 @@ test('eight-case exercise lifecycle and boundaries',async t=>{
    let s=await read(member);assert.equal(s.run.version,1);assert.equal(s.cases[0].reference,'PRIVATE REFERENCE 1');assert.ok(!s.cases[1].reference);assert.ok(!s.closing);
    assert.ok((await read(other)).cases.every(c=>!c.answer&&!c.reference));
    assert.ok((await member.client.rpc('read_case_exercise',{p_assignment:aid,p_enrollment:other.enrollment})).error);
-   const results=await Promise.all([mutate(member,'save',{...answer(1,1),framework:'Concurrent A'}),mutate(member,'save',{...answer(1,1),framework:'Concurrent B'})]);assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.filter(r=>r.error?.code==='40001').length,1);
+   const results=await Promise.all([mutate(member,'save',{...answer(1,1),framework:'Concurrent A'}),mutate(member,'save',{...answer(1,1),framework:'Concurrent B'})]);assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.filter(r=>r.error?.code==='PT409').length,1);
    s=await read(member);assert.ok((await mutate(member,'finish',{version:s.run.version,caseNumber:8})).error);
    assert.ok((await member.client.rpc('submit_response',{p_assignment:aid,p_type:'link',p_value:'https://example.com',p_request:randomUUID()})).error);
    assert.ok((await root.rpc('file_upload',{p_actor:member.id,p_action:'prepare',p_data:{assignmentId:aid,name:'exercise.pdf',size:100,mime:'application/pdf'}})).error);

@@ -66,7 +66,9 @@ test('guided project lifecycle, privacy and final submission gates',async t=>{
    const responses=await Promise.all([mutate(member,'research',data,aid,request),mutate(member,'research',data,aid,request)]);responses.forEach(ok);
    assert.equal((await read(member)).state.version,1);assert.equal((await read(mate)).recommendation.title,'Private Team One Direction');
    assert.equal(await sql(`select locked from public.cohort_teams where id=${q(team)}`),'t');
-   assert.ok((await mutate(mate,'research',{version:0,research})).error);
+   const started=Date.now(),conflicts=await Promise.all(Array.from({length:12},()=>mutate(mate,'research',{version:0,research}).abortSignal(AbortSignal.timeout(5000))));
+   for(const conflict of conflicts){assert.equal(conflict.status,409);assert.equal(conflict.error?.code,'PT409');}
+   assert.ok(Date.now()-started<5000,'A stale save must return promptly, without occupying the connection pool');
    const revised={risk1:'Updated first risk and page 7',risk2:'Updated second risk and page 8',question:'Revised question'};
    ok(await mutate(mate,'research',{version:1,research:revised}));
    const admin=await read(lead),s=admin.teams.find(t=>t.id===team).state;assert.deepEqual(s.original_research,research);assert.deepEqual(s.research,revised);assert.deepEqual((await read(member)).state.research,revised);

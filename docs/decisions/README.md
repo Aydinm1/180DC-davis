@@ -119,3 +119,5 @@ do not override a later source-of-truth update and superseding ADR.
 - [ADR 0036: Scoped metadata loading for the review queue](0036-scoped-review-queue-loading.md)
 
 - [ADR 0037: Slide Swap queue readiness](0037-slide-swap-queue-readiness.md)
+
+- [ADR 0038: Non-retrying application conflicts](0038-non-retrying-application-conflicts.md)

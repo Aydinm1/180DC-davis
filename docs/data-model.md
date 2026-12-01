@@ -1,7 +1,7 @@
 # GAP Data Model and Authorization
 
 **Status:** Active
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 **Source of truth for:** Database schema, relationships, statuses, RLS, and Storage contracts
 
 ## Manual assignment completion
@@ -313,7 +313,7 @@ Missing assignments are deleted only when foreign-key history protections permit
 a protected deletion rolls back the entire save. A stale editor snapshot cannot
 silently erase a newly added sibling: the editor
 sends `expectedAssignmentIds`, compared with the locked current collection. A mismatch
-returns `40001` before any writes. An older single-assignment payload
+returns `PT409` (HTTP 409) before any writes. An older single-assignment payload
 remains supported only while the week has at most one assignment; otherwise it gets a
 stale-save error rather than deleting the collection. Ordinary RLS policies and
 per-assignment/enrollment uniqueness still govern submissions and upload operations.
@@ -856,3 +856,14 @@ Use existing user-scoped SELECT policies after live Admin authorization. Scope
 number, title, publication flag and nested `assignments(count)`. Header reads use cohort
 labels and the current admin's own enrollment availability. No migration, grant, RLS
 change or private-data cache is introduced. Detail editing retains its existing loader.
+
+
+## Non-retrying application conflicts
+
+Expected-version, duplicate-edit and stale-submission conflicts use SQLSTATE `PT409`
+(HTTP 409), not PostgreSQL serialization/deadlock codes `40001`/`40P01`. Those engine
+codes may trigger automatic transaction retries and must never be raised for business
+validation. Migration `202612010001` changes only the conflict literals in 17 current
+public/private functions; signatures, grants, access checks, atomic writes and receipts
+are preserved. No participant rows are rewritten. Old migrations remain historical.
+A catalog regression rejects retryable engine codes in current application functions.

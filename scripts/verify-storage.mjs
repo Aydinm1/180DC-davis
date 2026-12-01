@@ -191,7 +191,7 @@ test('private Storage lifecycle using isolated local accounts',async t=>{
         rpc(other,'finalize',i.id,{size:pdf.length,mime:i.mime}),
       ]);
       assert.equal(Number(!review.error)+Number(save.state==='committed'),1);
-      if(review.error) assert.equal(review.error.code,'40001'); else assert.equal(save.error,'stale');
+      if(review.error) assert.equal(review.error.code,'PT409'); else assert.equal(save.error,'stale');
     });
     await t.test('scoped cleanup command removes late objects and is safe to repeat',async()=>{
       const cleaner=await fixture(),i=await prepare(cleaner); await upload(cleaner,i); await rpc(cleaner,'cancel',i.id);

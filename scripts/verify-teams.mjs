@@ -59,12 +59,12 @@ test('admin-assigned teams share one private submission without altering individ
   });
   await t.test('concurrent first saves accept one; request replay is stable and no per-member copies exist',async()=>{
    const request=randomUUID(),otherRequest=randomUUID();const firstResults=await Promise.all([response(a,'First shared response',{request}),response(b,'Other first response',{request:otherRequest})]);
-   assert.equal(firstResults.filter(r=>!r.error).length,1);assert.equal(firstResults.find(r=>r.error).error.code,'40001');
+   assert.equal(firstResults.filter(r=>!r.error).length,1);assert.equal(firstResults.find(r=>r.error).error.code,'PT409');
    const first=firstResults.find(r=>!r.error),winner=firstResults[0].error?b:a,winnerRequest=firstResults[0].error?otherRequest:request,winnerText=firstResults[0].error?'Other first response':'First shared response';
    assert.equal(ok(await response(winner,winnerText,{request:winnerRequest})),first.data);
    assert.ok((await response(winner,'Different content',{request:winnerRequest})).error);
    let s=await current();const results=await Promise.all([response(a,'Alice replacement',{id:s.id,version:s.updated_at}),response(b,'Bob replacement',{id:s.id,version:s.updated_at})]);
-   assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'40001');
+   assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'PT409');
    assert.equal(await sql(`select count(*) from public.submissions where assignment_id=${q(assignment)} and is_current`),'1');
    s=await current();assert.equal(s.team_id,team);assert.equal(s.enrollment_id,null);assert.ok([a.person,b.person].includes(s.submitted_by));
    assert.equal(ok(await b.client.from('submissions').select('*').eq('assignment_id',assignment)).length,2);

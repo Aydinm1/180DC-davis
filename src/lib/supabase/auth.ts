@@ -11,7 +11,10 @@ export const requireUser = cache(async (admin = false): Promise<ProgramUser> => 
   if (!user.email_confirmed_at || !user.email?.toLowerCase().endsWith('@ucdavis.edu') || !user.identities?.some(identity => identity.provider === 'google')) redirect('/access-denied');
   const { data, error: profileError } = await db.rpc('sync_profile');
   if (profileError?.code === '42501') redirect('/access-denied');
-  if (profileError || !data?.[0]) throw new Error('Could not verify GAP access. Please try again.');
+  if (profileError || !data?.[0]) {
+    console.error('[auth.access] Profile verification failed', {code:profileError?.code??'empty_profile'});
+    throw new Error('Could not verify GAP access. Please try again.');
+  }
   const profile = data[0];
   if (admin && profile.role !== 'admin') redirect('/access-denied');
   return { id: user.id, personId: profile.person_id, email: profile.email, fullName: profile.full_name,

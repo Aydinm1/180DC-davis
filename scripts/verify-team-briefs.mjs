@@ -48,7 +48,7 @@ test('private assignment/team briefs preserve ordinary team work',async t=>{
    assert.ok((await save(lead,one,'x'.repeat(50001),0)).error);
    const request=randomUUID();let first=ok(await save(lead,one,body,0,assignment,request));assert.equal(first.version,1);assert.deepEqual(ok(await save(lead,one,body,0,assignment,request)),first);assert.ok((await save(lead,one,'Different',0,assignment,request)).error);
    ok(await save(lead,two,'PRIVATE TEAM TWO BRIEF',0));ok(await save(lead,testTeam,'PRIVATE TEST BRIEF',0));ok(await save(lead,one,'OTHER ASSIGNMENT BRIEF',0,second));
-   const concurrent=await Promise.all([save(lead,one,body+'First edit',1),save(lead,one,body+'Second edit',1)]);assert.equal(concurrent.filter(r=>!r.error).length,1);assert.equal(concurrent.find(r=>r.error).error.code,'40001');
+   const concurrent=await Promise.all([save(lead,one,body+'First edit',1),save(lead,one,body+'Second edit',1)]);assert.equal(concurrent.filter(r=>!r.error).length,1);assert.equal(concurrent.find(r=>r.error).error.code,'PT409');
    first=(await read(lead,assignment,one))[0];ok(await save(lead,one,body,first.version));
    assert.equal((await read(lead,second,one))[0].instructions,'OTHER ASSIGNMENT BRIEF');
    assert.equal(await sql(`select c.relrowsecurity and not has_table_privilege('authenticated',c.oid,'SELECT') and not has_table_privilege('service_role',c.oid,'SELECT') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='private' and c.relname='assignment_team_briefs'`),'t');

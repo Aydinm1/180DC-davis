@@ -57,3 +57,9 @@ test('file buckets remain private and browser policies cannot overwrite or delet
  and (roles&&array['anon','public']::name[] or cmd in ('UPDATE','DELETE','ALL') and roles&&array['authenticated']::name[])) x`);
  assert.deepEqual(risky,[]);
 });
+
+
+test('application conflicts never use PostgREST-retried SQLSTATE codes',()=>{
+ const rows=query(`select coalesce(json_agg(x),'[]') from (select n.nspname,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and (position(quote_literal('40001') in p.prosrc)>0 or position(quote_literal('40P01') in p.prosrc)>0)) x`);
+ assert.deepEqual(rows,[]);
+});

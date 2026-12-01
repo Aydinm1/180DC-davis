@@ -1,7 +1,7 @@
 # GAP MVP Implementation TODO
 
 **Status:** Active
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 
 Legend: `[ ]` pending · `[~]` active · `[x]` complete
 
@@ -9,6 +9,14 @@ This file tracks approved work. Product and technical rules live in `docs/`; com
 requires implementation, validation, documentation, and changelog agreement.
 
 ## Current checkpoint — 2026-10-20
+
+- [x] Prepare prevention for save-conflict retry storms after the December 1 outage:
+  replace custom SQLSTATE 40001 with PT409 across 17 current functions, retain old/new
+  action handling and log safe access-check error codes. All 13 affected API/DB suites,
+  guided/Slide Swap browser flows, 12-concurrent-conflict HTTP checks, 156 unit/docs, lint,
+  types, generated types, build and diff checks pass. Access restored by clearing ten
+  stuck backends and confirmed by user. Hosted migration approved/applied; application
+  commit/push/deployment authorized.
 
 - [x] Tighten the Slide Swap reflection layout into a centered form, collapsed checklist,
   short prompts, aligned photo row and clear combined-submit action. Desktop/phone

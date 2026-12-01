@@ -12,7 +12,7 @@ export async function saveCaseExercise(action: CaseAction, assignmentId: string,
  try {
   const db=await createClient();
   const result=await db.rpc('mutate_case_exercise',{p_action:action,p_assignment:assignmentId,p_data:data as Json,p_request:requestId});
-  if(result.error) return {error:['22023','40001'].includes(result.error.code)?result.error.message:'Could not save. Check your access and retry. Your input is retained.'};
+  if(result.error) return {error:['22023','PT409','40001'].includes(result.error.code)?result.error.message:'Could not save. Check your access and retry. Your input is retained.'};
   revalidatePath('/','layout'); revalidatePath('/admin','layout');
   const loaded=await db.rpc('read_case_exercise',{p_assignment:assignmentId,p_preview:action==='configure'});
   return loaded.error?{error:'Save succeeded but refresh failed. Retry with the same input to recover your saved response.'}:{exercise:loaded.data as unknown as CaseExercise};

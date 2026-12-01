@@ -55,7 +55,7 @@ test('schedule lifecycle, immutable comparisons and private submission boundarie
    assert.ok((await anon.rpc('save_schedule_grading_example',{p_assignment:dayAid,p_example:sample,p_version:0})).error);
    for(const u of [member,viewer,inactive,withdrawn,wrong])assert.ok((await save(u,0)).error);
    assert.equal(ok(await save(lead,0)).version,1);assert.equal(ok(await save(lead,0)).version,1);
-   assert.equal((await save(lead,0,{...sample,explanation:'stale'})).error?.code,'40001');
+   assert.equal((await save(lead,0,{...sample,explanation:'stale'})).error?.code,'PT409');
    assert.ok((await save(lead,1,{...sample,original:[{...dayRows[0],hours:-1}]})).error);
    const races=await Promise.all([save(lead,1,{...sample,explanation:'one'}),save(lead,1,{...sample,explanation:'two'})]);assert.equal(races.filter(r=>!r.error).length,1);
    for(const u of [member,viewer])assert.equal(ok(await u.client.from('assignment_grading_references').select('*').eq('assignment_id',dayAid)).length,0);
@@ -66,13 +66,13 @@ test('schedule lifecycle, immutable comparisons and private submission boundarie
   });
   await t.test('draft edits, duplicate-safe reveal, immutable original and stale saves',async()=>{
    const edited=[{...starter[0],name:'Renamed kickoff',weeks:[1,2]},starter[1]],data=answer(0,edited,''),request=randomUUID();
-   assert.equal((await mutate(member,'draft',{...data,configVersion:0})).error?.code,'40001');const first=ok(await mutate(member,'draft',data,aid,request));assert.deepEqual(ok(await mutate(member,'draft',data,aid,request)),first);assert.ok((await mutate(member,'draft',{...data,rows:starter},aid,request)).error);
+   assert.equal((await mutate(member,'draft',{...data,configVersion:0})).error?.code,'PT409');const first=ok(await mutate(member,'draft',data,aid,request));assert.deepEqual(ok(await mutate(member,'draft',data,aid,request)),first);assert.ok((await mutate(member,'draft',{...data,rows:starter},aid,request)).error);
    assert.ok((await mutate(member,'draft',data)).error);assert.equal((await read(member)).disruption,null);
    const revealRequest=randomUUID(),reveal=answer(1,edited,'');ok(await mutate(member,'reveal',reveal,aid,revealRequest));ok(await mutate(member,'reveal',reveal,aid,revealRequest));
    const state=await read(member);assert.equal((await read(lead,aid,true)).locked,true);assert.equal(state.run.version,2);assert.deepEqual(state.run.original,edited);assert.equal(state.disruption,content.disruption);assert.equal(state.attempts.length,0);
    assert.ok((await mutate(member,'reveal',answer(2))).error);
    ok(await mutate(member,'draft',{...answer(2),original:starter}));assert.deepEqual((await read(member)).run.original,edited);
-   const results=await Promise.all([mutate(member,'draft',answer(3)),mutate(member,'draft',answer(3,[{...starter[0],weeks:[3]},starter[1]]))]);assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'40001');
+   const results=await Promise.all([mutate(member,'draft',answer(3)),mutate(member,'draft',answer(3,[{...starter[0],weeks:[3]},starter[1]]))]);assert.equal(results.filter(r=>!r.error).length,1);assert.equal(results.find(r=>r.error).error.code,'PT409');
   });
   await t.test('submission snapshots, retry receipts, revision history and admin-only completion',async()=>{
    let state=await read(member);assert.equal((await mutate(member,'submit',answer(state.run.version,starter,' \n\t'))).error?.code,'22023');const data=answer(state.run.version,starter,'I moved research to fit the new availability.'),request=randomUUID();
@@ -116,9 +116,9 @@ test('schedule lifecycle, immutable comparisons and private submission boundarie
    assert.equal((await mutate(u,'reveal',dayAnswer(0,dayStarter),dayAid)).error?.code,'22023');
    const malformed=[{...dayRows[0],category:'red'},{...dayRows[0],category:null},{...dayRows[0],consultants:[1,1]},{...dayRows[0],hours:1.001},{...dayRows[0],hours:-2},{...dayRows[0],blocks:[{...dayRows[0].blocks[0],end:71}]},{...dayRows[0],blocks:[{...dayRows[0].blocks[0],start:0}]}];
    for(const row of malformed)assert.equal((await mutate(u,'draft',dayAnswer(0,[row]),dayAid)).error?.code,'22023');
-   assert.equal((await mutate(u,'draft',answer(0),dayAid)).error?.code,'40001');
+   assert.equal((await mutate(u,'draft',answer(0),dayAid)).error?.code,'PT409');
    const draft=dayAnswer(0,dayStarter),request=randomUUID();ok(await mutate(u,'draft',draft,dayAid,request));ok(await mutate(u,'draft',draft,dayAid,request));
-   const races=await Promise.all([mutate(u,'draft',dayAnswer(1),dayAid),mutate(u,'draft',dayAnswer(1),dayAid)]);assert.equal(races.filter(r=>!r.error).length,1);assert.equal(races.find(r=>r.error).error.code,'40001');
+   const races=await Promise.all([mutate(u,'draft',dayAnswer(1),dayAid),mutate(u,'draft',dayAnswer(1),dayAid)]);assert.equal(races.filter(r=>!r.error).length,1);assert.equal(races.find(r=>r.error).error.code,'PT409');
    ok(await mutate(u,'reveal',dayAnswer(2),dayAid));const original=(await read(u,dayAid)).run.original;assert.deepEqual(original,dayRows);
    const revised=dayRows.map(r=>({...r,consultants:[2,5],hours:12.5,blocks:r.blocks.map(b=>({...b,start:b.start+7,end:b.end+7}))}));
    const subRequest=randomUUID(),submission=dayAnswer(3,revised);ok(await mutate(u,'submit',submission,dayAid,subRequest));ok(await mutate(u,'submit',submission,dayAid,subRequest));
