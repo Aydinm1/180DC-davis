@@ -36,3 +36,12 @@ This reuses grading/history/counts without new submission enums or fabricated co
 Each attempt retains its original hint context even when more hints are opened later.
 Configuration edits after activity require future versioning work; ordinary response
 revisions remain available. Hosted migration and real workbook setup are separate releases.
+
+## Extension — 2026-12-02: completed workbook evidence
+
+New starters opt into a required participant spreadsheet URL. Keep the requirement in
+locked configuration so adding evidence collection never retroactively changes an active
+activity. Store URLs on drafts and immutable attempts, alongside name/evidence, and include
+the snapshot in text history and admin review. Older configurations and attempts retain
+their semantics. Validate URLs locally and in SQL; do not fetch student work or assert
+external sharing permissions. Members receive a clear Viewer-access reminder.

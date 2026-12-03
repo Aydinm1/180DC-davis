@@ -1,7 +1,7 @@
 # GAP Design System
 
 **Status:** Active
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-02
 **Source of truth for:** Brand use, visual tokens, UI patterns, responsive behavior, and accessibility
 
 ## Direction
@@ -30,6 +30,21 @@ modal with contained focus, Escape/Close, and focus restoration. Preserve the co
 reading state and unsaved feedback through expansion/tab changes. Errors offer Retry
 and Download without resetting the review. See ADR 0027 for privacy and lazy loading.
 
+### Team presentation feedback
+
+Week pages place a quiet **Feedback** label and expandable Final Presentation — Judges’
+Feedback card between assignments and materials. Use the normal white card, restrained
+border, readable Markdown headings/bullets and a short reference-only description. Show
+neither due dates nor assignment status/actions. Empty team notes produce no member card.
+Admin preview adds a labeled Sample team selector inside the disclosure.
+
+Admin week editing exposes a Team feedback tab, a single labeled team selector with
+Official/Test and Feedback added/No feedback states, the shared formatting editor and
+Save team feedback. Optional Add section headings inserts the three agreed headings
+without saving. Per-team drafts survive switching teams/tabs. Use the shared confirmation
+dialog for a saved clear, with keyboard containment, Escape/Cancel and focus restoration.
+Keep 44px controls, wrapping text, visible focus and no phone overflow.
+
 ### Team assignment instructions
 
 Standard Team assignment Instructions contains an optional Team briefs disclosure with one
@@ -48,7 +63,10 @@ Reuse Instructions / Workspace with a bounded reading column. The workspace pair
 selected stage with the conclusion form on desktop and stacks them on phones. Stage
 buttons wrap, have 44px targets and expose the current step. Opened hints use disclosures;
 Reveal next hint is the primary stage action, with optional reveals as secondary actions.
-Keep name/evidence mounted while changing stage or view. Save draft and Submit conclusion
+Keep name/evidence/spreadsheet-link input mounted while changing stage or view. Place the
+labeled spreadsheet URL below supporting evidence with a short Viewer-access reminder;
+mark it Optional for legacy configurations. Admin review exposes an Open submitted
+spreadsheet action outside the hints disclosure. Save draft and Submit conclusion
 are explicit. Retry/conflict errors retain input; hint refreshes do not advance the local
 draft version. Formula text uses literal, safely escaped inline code with wrapping and
 normal text selection/copy, preserving quotes, brackets and dollar references.

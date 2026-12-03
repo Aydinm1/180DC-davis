@@ -1,7 +1,7 @@
 # GAP Operations Guide
 
 **Status:** Active
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-02
 **Source of truth for:** Local setup, environment variables, external configuration, and deployment
 
 This file defines the intended operating procedure. Steps marked **Pending** have not yet
@@ -242,16 +242,90 @@ was rendered only in disposable local fixtures through optional `GAP_TEST_BRIEF_
 its text was not copied into the repository or real assignment records. Desktop/phone
 screenshots were inspected and fixtures cleaned; hosted migration/release remain pending.
 
+## Team presentation feedback setup
+
+Migration `202612020002_week_team_feedback.sql` adds private notes and narrowly authorized
+RPCs without changing any existing week, team, assignment, submission or completion.
+On 2026-12-02 the user approved both it and the earlier investigation-link migration
+`202612020001`, plus commit/push/deployment and importing all six teams' supplied notes.
+Both hosted migrations were applied and their receipts verified before app deployment.
+Six preservation fingerprints match, covering old investigation config/runs/attempts,
+47 investigation submissions and Week 6's current week/assignment settings. Existing
+investigations still have optional spreadsheet links. Feedback RLS is enabled; direct
+client/service table access and anonymous RPC execution remain denied. No custom
+40001/40P01 conflict exceptions were reintroduced.
+
+After release, open **Weeks → Week 6 → Team feedback**, select a cohort team, paste the
+judges' bullet points, and Save team feedback. Add section headings is optional. Save each
+team independently; the week save does not save these notes. In the member preview, expand
+the Feedback card and select a sample team. Real members see only their own team's notes
+once the week is published. No team notes are seeded or inferred from submissions.
+
+Run `npm run test:team-feedback` against local Supabase; include
+`GAP_TEST_APP_URL=http://localhost:3004` with a matching production build for desktop/phone
+editor, retry/conflict, clear confirmation, own-team card, preview and forged-action tests.
+Local verification on 2026-12-02: all six feedback entries, six existing team-brief entries,
+six assignment entries and five schema-security checks pass without skips. Desktop/phone
+screenshots were inspected; disposable fixtures cleaned. Generated types, 159 unit/docs
+checks, lint, typecheck, Webpack production build and diff checks pass. The new migration
+was first applied transactionally to the existing local database. The later approved
+hosted migration/import is recorded above and below; Week 6 publication remains separate.
+
+### Six-team feedback import — verified 2026-12-02
+
+The user supplied final presentation feedback for Teams 1–6 (Warby Parker, Duolingo,
+Planet Labs, Coursera and two separate Vital Farms teams). Preserve the full supplied
+wording and table criteria, 30 judge-average scores, 66 bullets and six presentation links.
+Private Markdown sources, exact official team targets and import/hash receipts are stored
+under ignored `.local-backups/week6-judges-feedback/`; no private notes enter Git, fixtures,
+migrations or public resources. After explicit approval, the guarded one-time import
+inserted six previously absent week/team records, refusing overwrites. A separate hosted
+read verified all six body hashes exactly against their source manifests and version 1.
+Week 6 `36af6d8f-648b-421d-9be9-9fc48e9bca64` remains unpublished. Team feedback creates
+no assignments, submissions, completion credits or changes to membership/authorization.
+The initial blank draft assignment is no longer present at release preflight; the two
+form assignments and their saved dates/instructions remain unchanged by this release.
+
+## Fall 2026 Week 6 form completion setup — 2026-12-02
+
+Created two hosted **draft** Standard / Individual assignments in Fall 2026 Week 6,
+using the Week 3 midpoint form's screenshot-of-confirmation submission instructions:
+
+- **Week 6 — Team Evaluation Form** (`78f27786-d916-4328-9550-84309e1c07c9`):
+  [Team Evaluation Form](https://wkf.ms/4js90Mf).
+- **Week 6 — End-of-GAP Feedback Form** (`1c5eab52-0f43-48c3-8b9a-a5bfa4c2adf2`):
+  [End-of-GAP Feedback Form](https://wkf.ms/48OgVP3).
+
+Both are due **December 4, 2026 at 11:59 PM America/Los_Angeles**
+(`2026-12-05T07:59:00Z`). Verified saved instructions, exact links, Markdown formatting,
+individual mode, deadline conversion and unpublished week through a separate hosted read.
+The existing blank draft assignment and all prior work remain unchanged. No forms were
+submitted, student credit granted, schema changed, or application deployed. Existing
+standard image upload/review behavior supplies screenshot submissions. Week 6 publication
+remains an admin action; the existing blank draft may need completing/removing first.
+
 ## Spreadsheet investigation setup and verification
 
 In a draft week, save an Individual assignment, open Activity setup, select Spreadsheet
 investigation, and complete Setup. Provide the **student** workbook URL, canonical suspect,
 optional accepted variants and private grading guidance; inspect/edit the four-stage hint
-starter. Save investigation independently, then publish through the existing week controls.
+starter. New starters enable Require a link to the completed spreadsheet; keep this
+checked to collect student work and prompt Viewer sharing access. Existing configurations
+remain unchanged. Migration `202612020001` must precede the application release; it adds
+private draft/attempt URLs without changing past submissions or current requirements.
+Save investigation independently, then publish through the existing week controls.
 Configuration locks at the first participant draft/reveal. No real Week 3 setup, publication,
 answer or student workbook URL is seeded. The located answer-key workbook is linked only
 in the starter's private grading guidance, remains unchanged, and must not be used as the
 student link.
+
+Local verification on 2026-12-02: migration `202612020001` applied transactionally to the
+existing local database (older migration receipts are incomplete, so the CLI's historical
+replay stops at the already-present Monday attendance function). No local reset or hosted
+change was performed. Generated types match; all ten investigation lifecycle/browser
+entries, five schema security checks, 157 unit/docs checks, lint, types, production build
+and diff checks pass. Desktop/phone screenshots cover required links and admin review;
+fixtures were removed. Hosted migration and release remain pending.
 
 Run `npm run test:investigations` against local Supabase. Set
 `GAP_TEST_APP_URL=http://localhost:3004` with a matching local production build to exercise

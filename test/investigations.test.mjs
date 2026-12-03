@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {investigationInputError,nextInvestigationHint} from '../src/lib/investigations/types.ts';
+import {investigationInputError,nextInvestigationHint,validInvestigationWorkbookUrl} from '../src/lib/investigations/types.ts';
 import {briefInline} from '../src/lib/program/brief.ts';
 import {buildWeekQueue} from '../src/lib/program/week-queue.ts';
 const uuid=n=>`18000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -25,7 +25,7 @@ test('formulas remain literal safe code, including structured references and dol
 });
 test('starter has exactly four stages and fifteen hints; no real answer or workbook seeded',()=>{
  const source=readFileSync('src/lib/investigations/content.ts','utf8');const c=JSON.parse(source.slice(source.indexOf('= ')+2).trim().replace(/;$/,''));
- assert.equal(c.stages.length,4);assert.equal(c.stages.flatMap(s=>s.hints).length,15);assert.equal(c.stages.flatMap(s=>s.hints).filter(h=>h.optional).length,1);assert.equal(c.workbookUrl,'');assert.deepEqual(c.acceptedNames,[]);
+ assert.equal(c.requireWorkbookLink,true);assert.equal(c.stages.length,4);assert.equal(c.stages.flatMap(s=>s.hints).length,15);assert.equal(c.stages.flatMap(s=>s.hints).filter(h=>h.optional).length,1);assert.equal(c.workbookUrl,'');assert.deepEqual(c.acceptedNames,[]);
  assert.match(c.gradingGuidance,/Admin answer-key workbook/);assert.ok(!c.overview.includes('1Ebgjz2'));
  assert.equal(c.stages[3].hints[3].body.includes("=AND(D2<='Case File'!$B$9,E2>'Case File'!$B$10)"),true);
 });
@@ -36,4 +36,16 @@ test('investigation is graded as ordinary submissions; drafts and reveals add no
  const submission={id:'s',enrollmentId:'e',assignmentId:'assignment',isCurrent:true,status:'submitted',submittedAt:'2026-11-08T12:00:00Z',payload:{type:'text',submittedText:'Suspect: Fixture'}};
  queue=buildWeekQueue({...state,submissions:[submission]},'c','w',new Date());assert.equal(queue.awaiting,1);assert.equal(queue.complete,0);
  queue=buildWeekQueue({...state,submissions:[{...submission,status:'completed'}]},'c','w',new Date());assert.equal(queue.complete,1);
+});
+
+test('spreadsheet links reject unsafe URLs and preserve legacy payloads',()=>{
+ for(const url of ['https://docs.google.com/spreadsheets/d/fixture/edit?usp=sharing','https://example.com/work.xlsx']){
+  assert.equal(validInvestigationWorkbookUrl(url),true);
+  assert.equal(investigationInputError('submit',{version:0,name:'Fixture',reason:'Evidence',workbookUrl:url}),undefined);
+ }
+ for(const url of ['javascript:alert(1)','file:///tmp/work.xlsx','https://name:secret@example.com/work','https://example.com/has space','x'.repeat(2001),'https://'])assert.equal(validInvestigationWorkbookUrl(url),false);
+ for(const workbookUrl of [null,42,{},'javascript:alert(1)'])assert.ok(investigationInputError('draft',{version:0,name:'',reason:'',workbookUrl}));
+ assert.equal(investigationInputError('draft',{version:0,name:'',reason:'',workbookUrl:''}),undefined);
+ assert.equal(investigationInputError('configure',{version:0,content:{...content,requireWorkbookLink:true}}),undefined);
+ assert.ok(investigationInputError('configure',{version:0,content:{...content,requireWorkbookLink:'true'}}));
 });

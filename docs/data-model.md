@@ -1,7 +1,7 @@
 # GAP Data Model and Authorization
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 **Source of truth for:** Database schema, relationships, statuses, RLS, and Storage contracts
 
 ## Manual assignment completion
@@ -248,6 +248,24 @@ Enforce unique `(cohort_id, week_number)` so every cohort may have its own six w
 - `updated_at timestamptz not null`
 
 Order by `sort_order`, then `created_at` for deterministic rendering.
+
+### Private reference-only team feedback
+
+Migration `202612020002` adds RLS-enabled `private.week_team_feedback`, keyed by
+`(week_id, team_id)` with a bounded 50,000-character Markdown `body`, version, DB update
+time, updating person and last request UUID. All direct table privileges are revoked from
+public/anonymous/authenticated/service roles. Week/team deletion cascades only to these notes.
+No assignment workflow/schema or public submission/completion ownership is changed.
+
+`read_week_team_feedback` returns only the caller's enrolled matching Official/Test team in
+a published week and active cohort, under live Google/roster authority. It denies Viewers.
+`p_preview=true` is an explicit live-admin-only all-team projection (including empty rows),
+so an enrolled admin on the ordinary member route cannot receive other teams' notes.
+`save_week_team_feedback` requires a live admin and matching week/team cohort, uses the
+submission gate then week/team/slot locks, and enforces optimistic versions with **PT409**.
+Identical last-request retries return the saved row; changed retry payload/actor/version
+fails. Empty content is a versioned clear, never removal of submissions or history.
+No service-key reader or broad workspace projection carries notes. See ADR 0039.
 
 ### `assignments`
 
@@ -659,6 +677,12 @@ anonymous, authenticated or service-role table privileges:
 - `investigation_configs`: assignment-keyed versioned overview, URL, accepted names,
   private guidance and stable UUID stage/hint content.
 - `investigation_runs`: unique assignment/enrollment draft, optimistic version and DB save time.
+  Migration `202612020001` adds `workbook_url` to runs and immutable attempts (empty for
+  legacy rows). Configuration `requireWorkbookLink` defaults false when absent; new
+  application starters opt in. RPCs validate bounded HTTP(S) URLs without credentials or
+  whitespace and enforce required links at submission. Text receipts include the snapshot
+  URL; the checked-insert guard matches it. Existing RLS/grants and PT409 conflicts remain.
+  No external URL is fetched or permissions checked.
 - `investigation_reveals`: unique run/hint, DB first-open timestamp; reveals never advance the
   draft version or modify draft fields.
 - `investigation_attempts`: submission-keyed name, evidence and immutable opened-hint snapshot.

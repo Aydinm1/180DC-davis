@@ -53,7 +53,8 @@
     "db:clean:slide-swap": "node scripts/cleanup-slide-swap.mjs",
     "test:schedules": "node --experimental-strip-types --test scripts/verify-schedules.mjs",
     "test:investigations": "node --experimental-strip-types --test scripts/verify-investigations.mjs",
-    "db:clean:examples": "node scripts/cleanup-grading-examples.mjs"
+    "db:clean:examples": "node scripts/cleanup-grading-examples.mjs",
+    "test:team-feedback": "node --experimental-strip-types --test scripts/verify-team-feedback.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

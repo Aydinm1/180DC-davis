@@ -421,6 +421,7 @@ export type Database = {
           name: string
           reason: string
           submission_id: string
+          workbook_url: string
         }
         Insert: {
           assignment_id: string
@@ -430,6 +431,7 @@ export type Database = {
           name: string
           reason: string
           submission_id: string
+          workbook_url?: string
         }
         Update: {
           assignment_id?: string
@@ -439,6 +441,7 @@ export type Database = {
           name?: string
           reason?: string
           submission_id?: string
+          workbook_url?: string
         }
         Relationships: [
           {
@@ -524,6 +527,7 @@ export type Database = {
           reason: string
           saved_at: string | null
           version: number
+          workbook_url: string
         }
         Insert: {
           assignment_id: string
@@ -533,6 +537,7 @@ export type Database = {
           reason?: string
           saved_at?: string | null
           version?: number
+          workbook_url?: string
         }
         Update: {
           assignment_id?: string
@@ -542,6 +547,7 @@ export type Database = {
           reason?: string
           saved_at?: string | null
           version?: number
+          workbook_url?: string
         }
         Relationships: [
           {
@@ -1011,6 +1017,36 @@ export type Database = {
         }
         Relationships: []
       }
+      week_team_feedback: {
+        Row: {
+          body: string
+          request_id: string
+          team_id: string
+          updated_at: string
+          updated_by: string
+          version: number
+          week_id: string
+        }
+        Insert: {
+          body: string
+          request_id: string
+          team_id: string
+          updated_at?: string
+          updated_by: string
+          version?: number
+          week_id: string
+        }
+        Update: {
+          body?: string
+          request_id?: string
+          team_id?: string
+          updated_at?: string
+          updated_by?: string
+          version?: number
+          week_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1088,6 +1124,7 @@ export type Database = {
         Returns: string
       }
       investigation_name: { Args: { p_name: string }; Returns: string }
+      investigation_workbook_url: { Args: { p_url: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_viewer: { Args: never; Returns: boolean }
       manage_team_impl: {
@@ -2361,6 +2398,10 @@ export type Database = {
         Args: { p_admin?: boolean; p_assignment: string }
         Returns: Json
       }
+      read_week_team_feedback: {
+        Args: { p_preview?: boolean; p_week: string }
+        Returns: Json
+      }
       record_activity: { Args: never; Returns: undefined }
       review_submission: {
         Args: { p_data: Json }
@@ -2414,6 +2455,16 @@ export type Database = {
           p_expected: string
           p_request: string
           p_url: string
+        }
+        Returns: Json
+      }
+      save_week_team_feedback: {
+        Args: {
+          p_body: string
+          p_request: string
+          p_team: string
+          p_version: number
+          p_week: string
         }
         Returns: Json
       }

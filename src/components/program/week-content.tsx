@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { TeamFeedbackCard } from './team-feedback';
+import type { TeamFeedback } from '@/lib/teams/feedback';
 import { AttendancePrompts } from "@/components/attendance/prompts";
 import type { AttendancePrompt } from "@/lib/attendance/types";
 import { AssignmentStatusBadge } from './assignment-status-badge';
@@ -16,8 +18,8 @@ const resourceLabels = {
   workshop: "Workshop",
 } as const;
 
-export function WeekContent({ detail, programHref = '/', preview = false, browse = false, attendance = [] }: {
-  detail: WeekDetailViewModel & { enrollmentId?: string }; programHref?: string; preview?: boolean; browse?: boolean; attendance?: AttendancePrompt[];
+export function WeekContent({ detail, programHref = '/', preview = false, browse = false, attendance = [], teamFeedback = [] }: {
+  detail: WeekDetailViewModel & { enrollmentId?: string }; programHref?: string; preview?: boolean; browse?: boolean; attendance?: AttendancePrompt[]; teamFeedback?: TeamFeedback[];
 }) {
   return (
     <main className="pb-20 sm:pb-24">
@@ -60,6 +62,8 @@ export function WeekContent({ detail, programHref = '/', preview = false, browse
               </>
             )}
           </section>
+
+          {!browse ? <TeamFeedbackCard feedback={teamFeedback} preview={preview} /> : null}
 
           <section id="materials" aria-labelledby="materials-heading">
             <h2 id="materials-heading" className="text-2xl font-bold tracking-[-0.025em]">Materials</h2>

@@ -9,7 +9,7 @@ test('week editor hides inactive panels without unmounting drafts and uploads', 
   for (const section of ['details', 'instructions', 'activity', 'grading']) assert.ok(editor.includes(`hidden={assignmentSection !== '${section}'}`));
   assert.match(editor, /data-assignment-editor=\{assignment.id\}/);
   assert.match(editor, /#\(grading\|guided\)/);
-  assert.match(editor, /Unsaved activity, reference or PDF/);
+  assert.match(editor, /Unsaved activity, feedback, reference or PDF/);
   assert.match(source('assignment-brief-upload'), /onDirty\?\.\('brief-' \+ assignment.id, Boolean\(file\) \|\| busy\)/);
 });
 

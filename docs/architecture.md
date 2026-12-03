@@ -9,7 +9,7 @@ Attendance alone has a selected-week, check-only export action described in ADR 
 See [ADR 0008](decisions/0008-monday-member-import.md).
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 **Source of truth for:** Routes, application boundaries, auth/data flow, and mutation patterns
 
 ## Stack and principles
@@ -533,6 +533,20 @@ URLs, credentials, or private submission payloads into club reporting.
   backend failure.
 - Never cache authenticated responses in a way that could share sessions between users.
 
+## Reference-only week/team feedback boundary
+
+`lib/teams/feedback*` owns typed input, user-scoped RPC reads and live-admin Server Actions.
+The week editor mounts a dedicated Team feedback tab and loads its team projection only on
+first activation; unrelated editor startup, Weeks catalog and Review queue gain no reads.
+Its keyed local drafts remain mounted on tab/team changes and report unsaved state to the
+existing week guards. Each team's save has its own optimistic version and retry UUID.
+
+Member week detail reads only its own team's feedback alongside attendance; an expandable
+Feedback card uses the safe Markdown instruction renderer. The admin week-preview uses the
+explicit all-team read with local sample selection. Explore never calls this private read.
+Feedback is absent from assignment DTOs, dashboard metrics, queue/completion logic and file
+storage. Existing shared 180 route loading boundaries remain the standard.
+
 ## Assignment/team instruction boundary
 
 `lib/teams/brief-data.ts` reads user-scoped private brief projections; the Standard Team
@@ -562,6 +576,9 @@ admin authority; Explore practice substitutes fictional local content and sends 
 Draft/reveal/submit are separate operations. Client retries retain a request UUID for an
 identical operation. Reveals refresh hint state without overwriting fields or advancing the
 client's draft version, so another device's draft still produces a recoverable conflict.
+Spreadsheet URLs travel with draft/submit input and remain untouched during hint refresh.
+Each checked attempt snapshots its URL and includes it in ordinary text history; admin
+review offers a direct external link. No server-side fetching or permissions probe occurs.
 Only checked submit creates an ordinary text attempt; existing review/count/completion
 logic is reused. The member history page is read-only for this workflow and links back to
 the conclusion workspace for replacement. Admin review separately loads per-attempt private

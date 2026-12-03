@@ -1,7 +1,7 @@
 # GAP Product Specification
 
 **Status:** Active
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-02
 **Source of truth for:** Product scope, workflows, states, and acceptance criteria
 
 ## Product goal
@@ -232,6 +232,29 @@ and revoke are audited; existing work/history is never rewritten. Submitted work
 with a grant wins or fails transactionally, and uploads cannot commit after a grant.
 
 ### Admin-assigned teams
+
+#### Reference-only team presentation feedback
+
+Each week may include **Final Presentation — Judges’ Feedback**, a private reference item
+alongside its assignments. Admins open the week's **Team feedback** tab, choose an existing
+Official/Test cohort team, enter formatted bullet notes and Save team feedback independently.
+Optional starter headings are What worked well, Areas to strengthen, and Suggestions and
+next steps. Switching teams or week-editor tabs retains each unsaved draft. Failed/stale
+saves retain notes; optimistic version checks prevent silent overwrites. Explicitly saving
+an empty body clears that team's item after in-app confirmation.
+
+A member sees only their current team's nonempty saved notes, in an expandable Feedback
+card on the published week page of an active cohort. The card has no deadline, submission,
+review decision or completion state. Unassigned members see no item. No placeholder notes
+are generated. Saving feedback does not lock team membership. Access follows current team
+membership, with Official/Test isolation. Withdrew/inactive members and Viewers cannot read
+private notes. Admin member-preview offers a sample-team selector and performs no writes;
+admins visiting the normal member route receive only their actual team's notes.
+
+Feedback does not create assignment rows, submissions, manual credits, queue entries or
+extra obligations; every existing completion/attendance/reporting rule stays unchanged.
+Week publication controls member visibility; editing saved notes in a published week makes
+the update visible immediately. See [ADR 0039](decisions/0039-reference-only-team-feedback.md).
 
 #### Team-specific instructions for Standard assignments
 
@@ -605,7 +628,13 @@ that stage. Optional hints are independent, never prerequisites for later hints.
 hints persist across visits/devices; unopened bodies and accepted names remain private.
 Hints have no completion requirement or grading penalty.
 
-Save draft preserves the suspect name and supporting evidence (maximum 2,000 characters).
+New investigation starters require a completed-spreadsheet link by default. Admins may
+change this setting in Setup before participant activity locks configuration. Existing
+configurations without the setting retain optional links; prior submissions remain valid.
+Members see a separate link field and a reminder to give anyone with the link Viewer access.
+GAP validates the HTTP(S) URL (maximum 2,000 characters), not external permissions or workbook
+contents. Required links are enforced on checked submission, while drafts may omit them.
+Save draft preserves the link, suspect name and supporting evidence (maximum 2,000 characters).
 Submit conclusion checks a Unicode-normalized, whitespace-collapsed, case-insensitive exact
 name against configured names. Incorrect names retain both fields and create no submission.
 A correct name creates an ordinary Awaiting review text attempt, with its structured name,

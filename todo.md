@@ -1,7 +1,7 @@
 # GAP MVP Implementation TODO
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 Legend: `[ ]` pending · `[~]` active · `[x]` complete
 
@@ -9,6 +9,33 @@ This file tracks approved work. Product and technical rules live in `docs/`; com
 requires implementation, validation, documentation, and changelog agreement.
 
 ## Current checkpoint — 2026-10-20
+
+- [x] Save all six user-supplied teams’ judges’ feedback into hosted Fall 2026 Week 6.
+  Explicit migration/import/release approval received. Both pending migrations applied;
+  six pre/post preservation fingerprints match. All six imported bodies match their
+  private source hashes (30 scores, 66 bullets and six presentation links). Week 6 remains
+  unpublished. Private notes stay out of Git; commit/push/deployment authorized.
+
+- [x] Add private reference-only week/team judges’ feedback with admin team selector,
+  retained drafts, independent saves and a member Feedback card. No assignment obligation,
+  deadline or completion. All six feedback, six team-brief and six assignment entries pass,
+  including desktop/phone, retained-input, clear/keyboard, preview and authorization checks.
+  Five schema checks, generated types, 159 unit/docs checks, lint, types, production build
+  and diff checks pass; screenshots inspected and fixtures cleaned. Hosted migration approved, applied and verified; deployment authorized. Pending
+  spreadsheet-link/form-configuration changes included in the approved combined release.
+
+- [x] Create hosted Fall 2026 Week 6 Team Evaluation and End-of-GAP Feedback form
+  assignments using individual screenshot-of-confirmation instructions. User-supplied
+  links and December 4 at 11:59 PM Pacific deadlines verified by independent read.
+  Week 6 and its existing blank assignment remain unpublished/unchanged; no deployment
+  or schema changes. Publication remains separate.
+
+- [x] Collect spreadsheet links for future investigations with required-by-default setup,
+  Viewer-access guidance, saved drafts and immutable review/history links. Preserve legacy
+  activity requirements. All 10 investigation lifecycle/browser entries and five schema
+  security checks pass, with desktop/phone screenshots, 157 unit/docs checks, lint, types,
+  generated-type consistency, production build and diff checks. Hosted migration approved and applied without changing existing requirements/work;
+  combined commit/push/deployment authorized.
 
 - [x] Clear cross-spawn Windows command-injection advisory GHSA-ghv9-86vm-4v8m with
   a targeted 7.0.6 → 7.1.2 transitive lockfile update. Full/production audits report zero;
