@@ -123,3 +123,5 @@ do not override a later source-of-truth update and superseding ADR.
 - [ADR 0038: Non-retrying application conflicts](0038-non-retrying-application-conflicts.md)
 
 - [ADR 0039: Reference-only week/team presentation feedback](0039-reference-only-team-feedback.md)
+
+- [ADR 0040: Manual weekly assignment summaries in Monday](0040-monday-weekly-assignment-status.md)

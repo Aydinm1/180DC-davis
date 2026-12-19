@@ -54,7 +54,8 @@
     "test:schedules": "node --experimental-strip-types --test scripts/verify-schedules.mjs",
     "test:investigations": "node --experimental-strip-types --test scripts/verify-investigations.mjs",
     "db:clean:examples": "node scripts/cleanup-grading-examples.mjs",
-    "test:team-feedback": "node --experimental-strip-types --test scripts/verify-team-feedback.mjs"
+    "test:team-feedback": "node --experimental-strip-types --test scripts/verify-team-feedback.mjs",
+    "test:monday-assignments": "node --experimental-strip-types --test scripts/verify-monday-assignments.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

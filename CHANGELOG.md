@@ -5,6 +5,8 @@ Keep a Changelog without assigning versions until the first release.
 
 ## Unreleased
 
+- Add a manual Review queue sync of weekly assignment status to Monday’s six existing Status columns, including partial/overdue work, first-submission timing and shared/manual credit. Attendance and GAP grading remain unchanged.
+
 - Add private judges’ feedback per week/team, with an independent admin editor and reference-only member card. Notes require no submission, deadline or completion and remain hidden from other teams.
 
 - Configure two Fall 2026 Week 6 draft form assignments for individual completion screenshots: team evaluation and end-of-GAP feedback, due December 4 at 11:59 PM Pacific.

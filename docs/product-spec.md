@@ -835,3 +835,42 @@ and assignment counts, including unpublished weeks. Load only this catalog and h
 metadata; editor content and participant work load when a week is opened. Preserve week
 URLs, cohort selection, editing and unsaved-change warnings. Use the shared 180 loading
 screen consistently with Review queue and other page loads.
+
+
+## Monday weekly assignment status
+
+Review queue provides **Sync assignment status to Monday** for Official participants.
+The selected cohort and Week selection are the entire export scope: one published week,
+or all published weeks. Search, assignment and review filters do not narrow this weekly
+summary. It is an explicit manual sync like attendance, not a background job. Re-run it
+after submissions/credits change or deadlines pass. Draft and assignment-free weeks do
+not write a Monday value. Test participants, withdrawn enrollments and Viewers are excluded;
+completed official enrollments retain historical reporting.
+
+Map the existing Status columns **Week 1 Assignment Status** through **Week 6 Assignment
+Status**, resolving their existing label indexes without creating columns or labels:
+
+| Label | Rule |
+| --- | --- |
+| Not Submitted | No fulfilled assignments; no missing assignment is past its deadline. |
+| Partial | Some fulfilled assignments; no missing assignment is past its deadline. |
+| Overdue | At least one required missing assignment is past its own deadline. |
+| On Time | All assignments fulfilled; none has a late first submission. |
+| Late | All assignments fulfilled; at least one has a late first submission. |
+
+Submission itself supplies credit for this external summary, regardless of review decision.
+Use the earliest real submitted attempt per assignment so replacements/revisions and review
+dates never introduce lateness. Standard Team work counts for the matching team members;
+Slide Swap uses its immutable attempt participant snapshot. Completed case exercises use
+their database completion timestamp. An active manual credit explicitly fulfills the
+assignment without inventing a submission timestamp or late penalty; revocation removes
+that credit. Feedback-only items and resources are not assignments and never enter totals.
+
+GAP remains the authority. Sync can replace an earlier Monday label with any current label,
+skips matching values, and touches only the chosen weekly status columns. It leaves
+attendance, recruitment status, enrollment checkboxes and all other fields unchanged.
+Each recipient must have one stored account/board/item enrollment link; validate item board
+and current email, and recheck live authority/participation/mapping/status immediately
+before writing. Never guess by name/email, create an item or export work/notes/file links.
+Report missing/ambiguous mappings and partial failures; retries preserve successful writes.
+See ADR 0040.

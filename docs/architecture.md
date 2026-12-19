@@ -5,7 +5,8 @@ Supabase secret invokes the service-only batch RPC; no browser has provisioning 
 access. Private owner-scoped previews store source rows and cohort mappings, expire in
 15 minutes, and recheck Monday before confirmation. Per-item transactions preserve
 successful receipts through retries. Intake has no background jobs or Monday writes.
-Attendance alone has a selected-week, check-only export action described in ADR 0028.
+Attendance has a selected-week check-only export (ADR 0028); weekly assignment status
+has an explicit selected-cohort/week export (ADR 0040). Both use server-owned mappings.
 See [ADR 0008](decisions/0008-monday-member-import.md).
 
 **Status:** Active
@@ -746,3 +747,22 @@ rollout. Business conflicts must not use engine serialization/deadlock errors: t
 PostgREST 14.5 retry runner can loop on them, occupying its entire pool and blocking
 unrelated access checks. `requireUser` logs only a safe error code when profile verification
 fails, never tokens, user identity, input or database details. Authorization stays fail-closed.
+
+
+## Monday weekly assignment projection
+
+`monday/assignment-types.ts` owns the five-label calculation; `assignment-sync.ts` resolves
+provider columns and label indexes, verifies mapped items, handles bounded retries and
+limits external writes to three workers and 45 seconds. The live-admin Server Action
+accepts only cohort/week identifiers. Its server-only Supabase client invokes the
+service-only `monday_assignment_snapshot` RPC, passing the authenticated actor internally.
+The client never supplies status, recipient, item or column IDs. This module does not
+change the existing attendance adapter.
+
+The RPC returns only official enrollment identifiers, names/emails, stored item links and
+per-assignment deadline/earliest-fulfillment/credit facts. It excludes private work and
+feedback. The adapter re-reads per recipient before item verification and again immediately
+before mutation. If access, scope, mapping or desired labels change, it reports a retryable
+issue. There is no cross-service transaction; manual sync rechecks and converges on the
+current summary. No cron, webhook, queue-loader dependency, persisted sync ledger or
+browser-exposed secret is introduced.

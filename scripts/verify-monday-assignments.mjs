@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {execFile,spawn} from 'node:child_process';
+import {promisify} from 'node:util';
+import {randomUUID} from 'node:crypto';
+import {readFile,writeFile,mkdtemp} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createClient} from '@supabase/supabase-js';
+import {createServerClient} from '@supabase/ssr';
+const exec=promisify(execFile),config=JSON.parse((await exec('./node_modules/.bin/supabase',['status','-o','json'])).stdout);
+assert.equal(new URL(config.API_URL).hostname,'127.0.0.1');
+const root=createClient(config.API_URL,config.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const ok=r=>{assert.ifError(r.error);return r.data;},q=s=>`'${String(s).replaceAll("'","''")}'`;
+const sql=async s=>(await exec('docker',['exec','supabase_db_gap','psql','-X','-U','postgres','-d','postgres','-At','-v','ON_ERROR_STOP=1','-c',s])).stdout.trim();
+const app='http://localhost:3015',cohort=randomUUID(),week=randomUUID(),week2=randomUUID(),draftWeek=randomUUID(),assignment=randomUUID(),shared=randomUUID(),credit=randomUUID(),users=[];
+async function user(role){
+ const email=`gap-monday-${randomUUID()}@ucdavis.edu`,person=randomUUID();
+ const id=ok(await root.auth.admin.createUser({email,email_confirm:true})).user.id;users.push({id,person});
+ await sql(`insert into auth.identities(provider_id,user_id,identity_data,provider,created_at,updated_at) values(${q(id)},${q(id)},jsonb_build_object('sub',${q(id)}),'google',now(),now());insert into public.people(id,email,full_name) values(${q(person)},${q(email)},'Monday ${role}');insert into public.approved_members(person_id,email,full_name,role) values(${q(person)},${q(email)},'Monday ${role}',${q(role)});`);
+ const client=createClient(config.API_URL,config.ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}}),link=ok(await root.auth.admin.generateLink({type:'magiclink',email}));ok(await client.auth.verifyOtp({token_hash:link.properties.hashed_token,type:'magiclink'}));ok(await client.rpc('sync_profile'));
+ const jar=new Map(),ssr=createServerClient(config.API_URL,config.ANON_KEY,{cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:values=>values.forEach(c=>jar.set(c.name,c.value))}});ok(await ssr.auth.setSession(ok(await client.auth.getSession()).session));
+ return {id,person,email,client,cookies:[...jar].map(([name,value])=>({name,value,url:app}))};
+}
+test('assignment sync button, official scope and forged actions use local fixtures only',{timeout:120000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'gap-monday-assignments-')),fixture=join(dir,'monday.json');let server,browser,logs='';
+ try{
+  const lead=await user('admin'),member=await user('member'),mate=await user('member'),viewer=await user('viewer');const enrollment=randomUUID(),mateEnrollment=randomUUID(),tester=randomUUID(),team=randomUUID();
+  await sql(`insert into public.program_cohorts(id,quarter,year,starts_on,ends_on,state) values(${q(cohort)},'fall',2990,'2990-09-01','2990-12-01','active');insert into public.program_weeks(id,cohort_id,week_number,title,description,published) values(${q(week)},${q(cohort)},1,'Monday assignments','Fixture',true),(${q(week2)},${q(cohort)},2,'Next week','Fixture',true),(${q(draftWeek)},${q(cohort)},3,'Draft week','Fixture',false);insert into public.cohort_enrollments(id,person_id,cohort_id,is_test) values(${q(enrollment)},${q(member.person)},${q(cohort)},false),(${q(mateEnrollment)},${q(mate.person)},${q(cohort)},false),(${q(tester)},${q(lead.person)},${q(cohort)},true);insert into public.cohort_teams(id,cohort_id,name,is_test) values(${q(team)},${q(cohort)},'Fixture team',false);insert into public.team_memberships(enrollment_id,team_id) values(${q(enrollment)},${q(team)}),(${q(mateEnrollment)},${q(team)});insert into public.assignments(id,week_id,title,instructions,due_at,sort_order,submission_mode) values(${q(assignment)},${q(week)},'Individual form','Private instructions',now()-interval '1 day',1,'individual'),(${q(shared)},${q(week)},'Team assignment','Team instructions',now()-interval '1 day',2,'team'),(${q(credit)},${q(week2)},'Credited activity','Credit',now()-interval '1 day',1,'individual');insert into public.submissions(assignment_id,enrollment_id,submission_type,submitted_text,submitted_at) values(${q(assignment)},${q(enrollment)},'text','PRIVATE WORK',now()-interval '2 days');insert into public.submissions(assignment_id,team_id,submission_type,submitted_text,submitted_at) values(${q(shared)},${q(team)},'text','PRIVATE TEAM WORK',now()-interval '2 days');insert into public.assignment_completions(assignment_id,enrollment_id,granted_by) values(${q(credit)},${q(enrollment)},${q(lead.person)}),(${q(credit)},${q(mateEnrollment)},${q(lead.person)});insert into private.monday_application_links(account_id,board_id,item_id,enrollment_id) values('fixture-account','99001','800001',${q(enrollment)}),('fixture-account','99001','800002',${q(tester)}),('fixture-account','99001','800003',${q(mateEnrollment)});`);
+  await writeFile(fixture,JSON.stringify({items:{800001:{email:member.email,week1:true},800002:{email:lead.email},800003:{email:mate.email}},writes:[]}));
+  server=spawn(process.execPath,['--import',new URL('./lib/mock-monday-assignments.mjs',import.meta.url).pathname,'node_modules/next/dist/bin/next','start','--port','3015'],{env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:config.API_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:config.ANON_KEY,SUPABASE_SECRET_KEY:config.SERVICE_ROLE_KEY,NEXT_PUBLIC_SITE_URL:app,MONDAY_API_TOKEN:'fixture-monday-token',MONDAY_ACCOUNT_ID:'fixture-account',MONDAY_MEMBERS_BOARD_ID:'99001',MONDAY_APPLICANTS_BOARD_ID:'99001',MONDAY_EMAIL_COLUMN_ID:'email',MONDAY_ENROLL_IN_GAP_COLUMN_ID:'enroll',MONDAY_COHORT_COLUMN_ID:'cohort',MONDAY_MEMBER_STATUS_COLUMN_ID:'status',GAP_MONDAY_FIXTURE:fixture},stdio:['ignore','pipe','pipe']});server.stdout.on('data',b=>logs+=b);server.stderr.on('data',b=>logs+=b);
+  for(let n=0;n<60;n++){if(logs.includes('Ready in'))break;if(server.exitCode!==null)throw new Error(logs);await new Promise(r=>setTimeout(r,250));}assert.ok(logs.includes('Ready in'),logs);
+  const {chromium}=await import('playwright-core');browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+  for(const width of [1280,390]){
+   const ctx=await browser.newContext({viewport:{width,height:900}});await ctx.addCookies(lead.cookies);const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`${app}/admin?cohort=${cohort}&week=all`);
+   const sync=page.getByRole('button',{name:'Sync assignment status to Monday',exact:true});await sync.click();await page.getByRole('status').filter({hasText:width===1280?'2 updated · 0 already current':'0 updated · 2 already current'}).waitFor();
+   const state=JSON.parse(await readFile(fixture,'utf8'));assert.equal(state.writes.length,2);assert.deepEqual(state.items['800001'].assignment1,{index:1});assert.deepEqual(state.items['800001'].assignment2,{index:1});assert.deepEqual(state.items['800003'].assignment1,{index:2});assert.deepEqual(state.items['800003'].assignment2,{index:1});assert.equal(state.items['800002'].assignment1,undefined);assert.equal(state.items['800001'].assignment3,undefined);assert.equal(state.items['800001'].week1,true);
+   await page.getByLabel('Week',{exact:true}).selectOption(week);await sync.click();await page.getByRole('status').filter({hasText:'0 updated · 2 already current'}).waitFor();
+   await page.getByLabel('Participation view',{exact:true}).selectOption('test');assert.equal(await sync.count(),0);await page.getByLabel('Participation view',{exact:true}).selectOption('official');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(dir,`assignments-${width}.png`),fullPage:true});assert.deepEqual(errors,[]);await ctx.close();
+  }
+  const manifest=JSON.parse(await readFile('.next/server/server-reference-manifest.json','utf8')),action=Object.entries(manifest.node).find(([,e])=>e.exportedName==='syncAssignmentsToMonday')?.[0];assert.ok(action);
+  const call=async(cookies,args=[cohort,null])=>{const response=await fetch(`${app}/admin?cohort=${cohort}`,{method:'POST',redirect:'manual',headers:{'next-action':action,'content-type':'text/plain;charset=UTF-8',origin:app,cookie:cookies.map(c=>`${c.name}=${c.value}`).join(';')},body:JSON.stringify(args)});return await response.text();};
+  for(const cookies of [[],member.cookies,viewer.cookies])assert.match(await call(cookies),/NEXT_REDIRECT|login|access-denied/);
+  assert.match(await call(lead.cookies,[cohort,draftWeek]),/Assignment access changed/);assert.match(await call(lead.cookies,[cohort,randomUUID()]),/Assignment access changed/);
+  await sql(`update public.approved_members set active=false where person_id=${q(lead.person)}`);assert.match(await call(lead.cookies),/NEXT_REDIRECT|access-denied/);
+  assert.equal(JSON.parse(await readFile(fixture,'utf8')).writes.length,2);console.log('Monday assignment screenshots:',dir);
+ }finally{
+  if(browser)await browser.close();if(server&&server.exitCode===null){server.kill('SIGTERM');await new Promise(resolve=>server.once('exit',resolve));}
+  await sql(`delete from private.monday_application_links where enrollment_id in(select id from public.cohort_enrollments where cohort_id=${q(cohort)});delete from public.assignment_completions where assignment_id in(${q(assignment)},${q(shared)},${q(credit)});delete from public.submissions where assignment_id in(${q(assignment)},${q(shared)},${q(credit)});delete from public.submission_targets where assignment_id in(${q(assignment)},${q(shared)},${q(credit)});delete from public.assignments where week_id in(${q(week)},${q(week2)},${q(draftWeek)});delete from public.team_memberships where team_id in(select id from public.cohort_teams where cohort_id=${q(cohort)});delete from public.cohort_teams where cohort_id=${q(cohort)};delete from public.cohort_enrollments where cohort_id=${q(cohort)};delete from public.program_weeks where cohort_id=${q(cohort)};delete from public.program_cohorts where id=${q(cohort)};`);
+  for(const u of users){await sql(`delete from public.profiles where id=${q(u.id)};delete from public.approved_members where person_id=${q(u.person)};delete from public.people where id=${q(u.person)}`);ok(await root.auth.admin.deleteUser(u.id));}
+ }
+});

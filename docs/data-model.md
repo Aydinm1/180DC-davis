@@ -891,3 +891,22 @@ validation. Migration `202612010001` changes only the conflict literals in 17 cu
 public/private functions; signatures, grants, access checks, atomic writes and receipts
 are preserved. No participant rows are rewritten. Old migrations remain historical.
 A catalog regression rejects retryable engine codes in current application functions.
+
+
+## Monday assignment export boundary
+
+Migration `202612190001_monday_assignment_status.sql` adds a read-only stable security-
+definer RPC `monday_assignment_snapshot`, executable only by service_role, with an empty
+search path and live verified UC Davis Google/active Admin checks on its server-supplied
+actor. Cohort/week inputs are validated; selected weeks must be published. Returning
+only official enrolled/completed people excludes test/withdrawn enrollments and Viewers.
+Recipient links come exclusively from `private.monday_application_links` for the configured
+account/board and that enrollment. All/cohort snapshots and per-enrollment rechecks have
+the same privacy/authority predicates.
+
+The projection reads published assignment deadlines, earliest submission timestamps across
+history, current Standard Team membership, immutable Slide Swap attempt enrollment arrays,
+case completion timestamps and unrevoked manual credits. It returns no content, feedback,
+filenames, URLs, rubric scores or grading decisions. Reference-only judges' notes are
+outside assignments and cannot affect the export. No tables, data backfills, RLS widening,
+enrollment mutation or new automatic grading behavior is introduced. See ADR 0040.

@@ -3,6 +3,13 @@
 **Status:** Active
 **Last updated:** 2026-12-02
 
+- [x] Implement the six Monday Week N Assignment Status columns using official cohort/week
+  submission credit and timeliness, with explicit Review queue sync and safe retries.
+  Real column metadata verified read-only; 165 unit/docs tests, SQL privacy/scope,
+  desktop/phone flow, forged actions, lint, types, production build and existing attendance
+  regression pass. Unrelated marketing/loading edits preserved. Hosted migration applied
+  with explicit approval; application release and real status writes remain pending.
+
 Legend: `[ ]` pending · `[~]` active · `[x]` complete
 
 This file tracks approved work. Product and technical rules live in `docs/`; completion

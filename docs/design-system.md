@@ -663,3 +663,12 @@ and nested route loading files re-export the same component; a regression check 
 every route boundary. Small inline pending states (saving, uploading or separately streamed
 project requests) remain local status messages and do not replace the page-loading standard.
 Reuse the same admin header/cohort composition across queue, catalog and editor pages.
+
+
+### Monday assignment sync
+
+Review queue shows one secondary Sync assignment status to Monday action in Official view,
+without explanatory copy beside it. Reuse the overview card,
+wrap controls on phones, avoid a separate card or extra divider, and show updated/current
+counts in a status announcement. Details for per-person problems sit in a Sync issues
+disclosure. Hide the action in Test view; reset result text on cohort/week changes.

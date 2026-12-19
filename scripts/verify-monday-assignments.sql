@@ -1,0 +1,64 @@
+\set ON_ERROR_STOP on
+begin;
+do $$
+declare actor uuid=gen_random_uuid(); admin_person uuid=gen_random_uuid(); participant uuid=gen_random_uuid(); mate uuid=gen_random_uuid();
+ tester uuid=gen_random_uuid(); withdrawn uuid=gen_random_uuid(); cohort uuid=gen_random_uuid(); other_cohort uuid=gen_random_uuid();
+ week uuid=gen_random_uuid(); draft_week uuid=gen_random_uuid(); other_week uuid=gen_random_uuid();
+ enrollment uuid=gen_random_uuid(); mate_enrollment uuid=gen_random_uuid(); test_enrollment uuid=gen_random_uuid(); withdrawn_enrollment uuid=gen_random_uuid(); other_enrollment uuid=gen_random_uuid();
+ individual uuid=gen_random_uuid(); team_assignment uuid=gen_random_uuid(); cases uuid=gen_random_uuid(); team uuid=gen_random_uuid(); first_sub uuid=gen_random_uuid(); swap_assignment uuid=gen_random_uuid(); swap_group uuid=gen_random_uuid(); swap_asset uuid=gen_random_uuid(); swap_sub uuid=gen_random_uuid(); swap_target uuid=gen_random_uuid(); result jsonb; row jsonb;
+begin
+ insert into auth.users(id,email,email_confirmed_at) values(actor,actor::text||'@ucdavis.edu',now());
+ insert into auth.identities(provider_id,user_id,identity_data,provider,created_at,updated_at) values(actor::text,actor,jsonb_build_object('sub',actor::text),'google',now(),now());
+ insert into public.people(id,email,full_name) values(admin_person,actor::text||'@ucdavis.edu','Assignment Lead'),(participant,participant::text||'@ucdavis.edu','Official'),(mate,mate::text||'@ucdavis.edu','Teammate'),(tester,tester::text||'@ucdavis.edu','Test'),(withdrawn,withdrawn::text||'@ucdavis.edu','Withdrew');
+ insert into public.approved_members(person_id,email,full_name,role) values(admin_person,actor::text||'@ucdavis.edu','Lead','admin');
+ insert into public.program_cohorts(id,quarter,year,starts_on,ends_on,state) values(cohort,'fall',2989,'2989-09-01','2989-12-01','active'),(other_cohort,'winter',2989,'2989-01-01','2989-03-01','archived');
+ insert into public.program_weeks(id,cohort_id,week_number,title,description,published) values(week,cohort,2,'Assignments','Fixture',true),(draft_week,cohort,3,'Draft','Fixture',false),(other_week,other_cohort,2,'Other','Fixture',true);
+ insert into public.cohort_enrollments(id,person_id,cohort_id,is_test,participation_status) values(enrollment,participant,cohort,false,'enrolled'),(mate_enrollment,mate,cohort,false,'enrolled'),(test_enrollment,tester,cohort,true,'enrolled'),(withdrawn_enrollment,withdrawn,cohort,false,'withdrew'),(other_enrollment,participant,other_cohort,false,'enrolled');
+ insert into public.assignments(id,week_id,title,instructions,due_at,sort_order,submission_mode,workflow) values(individual,week,'Individual','Private work must not export',now(),1,'individual','standard'),(team_assignment,week,'Shared team assignment','Team private instructions',now(),2,'team','standard'),(cases,week,'Case challenge','Private case content',now(),3,'individual','cases');
+ insert into private.case_configs(assignment_id,content) values(cases,'{}');
+ insert into private.case_runs(assignment_id,enrollment_id,completed_at) values(cases,enrollment,now()-interval '2 hours');
+ insert into public.cohort_teams(id,cohort_id,name,is_test) values(team,cohort,'Fixture official team',false);
+ insert into public.team_memberships(enrollment_id,team_id) values(enrollment,team),(mate_enrollment,team);
+ insert into public.submissions(id,assignment_id,enrollment_id,submission_type,submitted_text,is_current,submitted_at) values(first_sub,individual,enrollment,'text','PRIVATE ORIGINAL WORK',false,now()-interval '1 day');
+ insert into public.submissions(assignment_id,enrollment_id,submission_type,submitted_text,supersedes_submission_id,submitted_at) values(individual,enrollment,'text','PRIVATE REVISED WORK',first_sub,now()+interval '1 hour');
+ insert into public.submissions(assignment_id,team_id,submission_type,submitted_text,submitted_at) values(team_assignment,team,'text','PRIVATE TEAM WORK',now()-interval '3 hours');
+ insert into public.assignment_completions(assignment_id,enrollment_id,granted_by) values(individual,mate_enrollment,admin_person);
+ insert into private.monday_application_links(account_id,board_id,item_id,enrollment_id) values('fixture','board','11',enrollment),('fixture','board','12',test_enrollment),('fixture','board','13',other_enrollment),('wrong','board','14',enrollment);
+ result=public.monday_assignment_snapshot(actor,cohort,'fixture','board');
+ if result->'weekNumbers'<>'[2]'::jsonb or jsonb_array_length(result->'participants')<>2 then raise exception 'Published/official scope incorrect'; end if;
+ select value into row from jsonb_array_elements(result->'participants') where value->>'enrollmentId'=enrollment::text;
+ if row->'items'<>'["11"]'::jsonb or jsonb_array_length(row->'weeks'->0->'assignments')<>3 then raise exception 'Wrong mapping or assignment count'; end if;
+ if (row->'weeks'->0->'assignments'->0->>'fulfilledAt')::timestamptz<>now()-interval '1 day' then raise exception 'Revisions changed original submission timing'; end if;
+ if (row->'weeks'->0->'assignments'->2->>'fulfilledAt')::timestamptz<>now()-interval '2 hours' then raise exception 'Case completion missing'; end if;
+ select value into row from jsonb_array_elements(result->'participants') where value->>'enrollmentId'=mate_enrollment::text;
+ if row->'weeks'->0->'assignments'->0->>'credited'<>'true' or (row->'weeks'->0->'assignments'->1->>'fulfilledAt')::timestamptz<>now()-interval '3 hours' then raise exception 'Manual/team credit missing'; end if;
+ if result::text like '%PRIVATE%' or result::text like '%instructions%' or result::text like '%feedback%' or result::text like '%submittedText%' then raise exception 'Private work leaked'; end if;
+ if public.monday_assignment_snapshot(actor,cohort,'fixture','board',null,other_enrollment)->'participants'<>'[]'::jsonb then raise exception 'Cross-cohort selection';end if;
+ begin perform public.monday_assignment_snapshot(actor,cohort,'fixture','board',draft_week);raise exception 'Draft exported';exception when invalid_parameter_value then null;end;
+ begin perform public.monday_assignment_snapshot(actor,cohort,'fixture','board',other_week);raise exception 'Foreign week exported';exception when invalid_parameter_value then null;end;
+ insert into public.assignments(id,week_id,title,instructions,due_at,sort_order,submission_mode,workflow) values(swap_assignment,week,'Slide Swap','Private story',now(),4,'individual','slide_swap');
+ insert into public.slide_swap_groups(id,assignment_id,name,is_test) values(swap_group,swap_assignment,'Fixture pair',false);
+ insert into public.slide_swap_members(assignment_id,enrollment_id,group_id,position,story_id) values(swap_assignment,enrollment,swap_group,1,gen_random_uuid()),(swap_assignment,mate_enrollment,swap_group,2,gen_random_uuid());
+ insert into private.swap_assets(id,assignment_id,enrollment_id,group_id,owner_id,kind,path,name,mime,size,state,current,group_version) values(swap_asset,swap_assignment,enrollment,swap_group,actor,'proof','fixture/'||swap_asset::text||'.png','proof.png','image/png',10,'ready',true,0);
+ insert into private.swap_attempts(submission_id,group_id,asset_id,enrollment_ids) values(swap_sub,swap_group,swap_asset,array[enrollment,mate_enrollment]);
+ insert into public.submission_targets(id,assignment_id,swap_group_id) values(swap_target,swap_assignment,swap_group);
+ insert into public.submissions(id,assignment_id,target_id,swap_group_id,submission_type,file_path,original_filename,mime_type,file_size,submitted_at) values(swap_sub,swap_assignment,swap_target,swap_group,'file','fixture/'||swap_asset::text||'.png','proof.png','image/png',10,now()-interval '4 hours');
+ for row in select value from jsonb_array_elements(public.monday_assignment_snapshot(actor,cohort,'fixture','board',week)->'participants') loop
+  if (row->'weeks'->0->'assignments'->3->>'fulfilledAt')::timestamptz is distinct from now()-interval '4 hours' then raise exception 'Shared Slide Swap receipt missing'; end if;
+ end loop;
+ update public.assignment_completions set revoked_at=now(),revoked_by=admin_person where assignment_id=individual and enrollment_id=mate_enrollment;
+ result=public.monday_assignment_snapshot(actor,cohort,'fixture','board',week,mate_enrollment);
+ if result->'participants'->0->'weeks'->0->'assignments'->0->>'credited'<>'false' then raise exception 'Revoked credit exported';end if;
+ update public.cohort_enrollments set is_test=false where id=test_enrollment;
+ update public.cohort_enrollments set is_test=true where id=test_enrollment;
+ if public.monday_assignment_snapshot(actor,cohort,'fixture','board',week,test_enrollment)->'participants'<>'[]'::jsonb then raise exception 'Test conversion exported';end if;
+ for row in select jsonb_build_object('role',r) from unnest(array['member','viewer']) r loop
+  update public.approved_members set role=(row->>'role')::public.app_role where person_id=admin_person;
+  begin perform public.monday_assignment_snapshot(actor,cohort,'fixture','board');raise exception 'Non-admin export';exception when insufficient_privilege then null;end;
+ end loop;
+ update public.approved_members set role='admin',active=false where person_id=admin_person;
+ begin perform public.monday_assignment_snapshot(actor,cohort,'fixture','board');raise exception 'Inactive admin export';exception when insufficient_privilege then null;end;
+ if has_function_privilege('authenticated','public.monday_assignment_snapshot(uuid,uuid,text,text,uuid,uuid)','execute') or has_function_privilege('anon','public.monday_assignment_snapshot(uuid,uuid,text,text,uuid,uuid)','execute') or not has_function_privilege('service_role','public.monday_assignment_snapshot(uuid,uuid,text,text,uuid,uuid)','execute') then raise exception 'Wrong RPC grants';end if;
+ raise notice 'Published scope, official/team/case/manual credit, original timing, privacy, revocation and service-only access pass';
+end $$;
+rollback;

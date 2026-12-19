@@ -1915,3 +1915,34 @@ pass. `npm ls --all` is valid, and `npm install-scripts ls` reports no unreviewe
 An isolated `npm ci --ignore-scripts` reproduces 7.1.2 and a valid dependency tree without
 running install hooks. This lockfile-only dependency fix is authorized for commit/push and production
 deployment. No database migration, real-data update or hosted settings change is needed.
+
+
+## Monday weekly assignment status — implementation
+
+The configured GAP members board (`18426968533`, account `36481323`) was inspected
+read-only. All six Status columns exist with the exact Week N Assignment Status titles.
+Their labels are Late, On Time, Overdue, Partial and Not Submitted. The implementation
+resolves indexes from metadata, not colors or assumed numeric indexes. It reuses the
+existing server Monday token/account/board/email settings and enrollment item links;
+no new environment variables or column-creation permissions are needed.
+
+After applying `202612190001_monday_assignment_status.sql` and releasing the code, open
+**Review queue**, choose a cohort and one week or All weeks, and click **Sync assignment
+status to Monday** in Official participants view. The displayed counts are people updated
+or already current. Expand Sync issues for missing links, changed email, revoked access or
+provider failures. Correct mappings through Members / Monday import; never guess item IDs.
+Re-run to refresh Overdue labels after deadlines or to reflect new submissions/credit.
+The action does not run automatically and will not change attendance checkboxes.
+
+Local checks: `npm test` includes status/adapter tests; `npm run test:monday-assignments`
+uses a fake Monday transport and disposable local cohort/accounts at desktop/phone widths.
+`scripts/verify-monday-assignments.sql` is rollback-only against local Supabase, covering
+team/shared Slide Swap/case/manual credit, earliest-attempt timing, scopes and service-only
+authorization. Do not run fixture scripts against hosted GAP. Migration 202612190001 was applied with
+explicit approval on 2026-12-19; its server-only grants and stable/read-only settings were
+verified. Application release is in progress; the first real-board status export remains pending.
+
+Verification on 2026-12-19: all 165 unit/documentation tests, new assignment SQL fixtures,
+security schema checks, generated database types, typecheck, lint and production build pass.
+Desktop/phone assignment sync and forged-action fixtures pass, as do the existing attendance
+browser and SQL regression checks. No existing participant records were changed and no real Monday status export was run.
